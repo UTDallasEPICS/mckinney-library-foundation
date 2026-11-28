@@ -45,7 +45,8 @@
   key= "RequestTable"
   :requests="requests"
   :permission-level="permissionLevel"
-  :accounts="users"
+  @accepted="onRequestAccepted"
+  @removed="onRequestRemoved"
 />
 </template>
 
@@ -71,14 +72,17 @@ else{
 const showEdit = ref(false);
 
 const requestOBJ = await useFetch("/api/request");
-const requests = requestOBJ.data.value?.data
-const viewRequest = ref(false);
-if(requests && requests.length > 0){
-  viewRequest.value = true;
-}
+const requests = ref(requestOBJ.data.value?.data ?? []);
 
 const usersOBJ = await useFetch("/api/user");
 const users = ref(usersOBJ.data.value?.data ?? []);
+
+function onRequestAccepted(account: (typeof users.value)[number]){
+  users.value.push(account);
+}
+function onRequestRemoved(id: string){
+  requests.value = requests.value.filter((request) => request.id !== id);
+}
 
 const user:Ref<{
     id: string;
