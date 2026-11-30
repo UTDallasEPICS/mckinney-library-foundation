@@ -1,15 +1,14 @@
 <template>
-  <div class = "flex min-h-[calc(100vh-88px)] w-auto bg-[#5a6a77]">
-    <div class = "flex items-center basis-1/2" id="login">
-      <div class = "bg-white rounded-3xl shadow-2xl p-10 border border-gray-100 w-4/5 mx-auto my">
+  <div class = "flex min-h-[calc(100vh-88px)] w-auto bg-slate-700">
+    <div class = "flex items-center basis-1/1" id="login">
+      <div class = "bg-white rounded-3xl shadow-2xl p-10 border border-gray-100 w-1/2 mx-auto my">
         <img src="/logo.png" alt="MPLF Logo" class ="h-14 mx-auto" />
         <div v-if="userEmail" class = "text-center">
           <h2 class = "text-[36px] text-[#2c3e50] mb-2" style="font-weight: 700;">WELCOME!</h2>
-          <p class = "text-[15px] text-[#6b7785]">Sign in to access the Donor &amp; Grant Tracker</p>
         </div>
         <LoginForm 
           v-if="userEmail === ''" 
-          key="emailLoginForm" 
+          key="emailLoginForm"
           :message="emailFormProps.message"
           :field-name="emailFormProps.fieldname"
           :placeholder-txt="emailFormProps.placeholderTxt"
@@ -38,6 +37,7 @@ import * as yup from 'yup';
 import LoginForm from '~/components/Forms/LoginForm.vue';
 import { useAuth, authClient } from '~/composables/useAuth';
 import InfoBanner from '~/components/Banners/InfoBanner.vue';
+import { user } from '#build/ui';
 
 
 const route = useRoute();
