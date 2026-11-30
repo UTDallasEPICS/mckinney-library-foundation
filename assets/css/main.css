@@ -80,7 +80,7 @@
     }
     .filters {
         place-items: center;
-        padding-left: 40px;
+        padding-right: 60px;
     }
     .widgets {
         place-items: center;

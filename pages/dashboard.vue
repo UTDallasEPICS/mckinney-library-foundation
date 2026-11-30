@@ -12,7 +12,8 @@
     </div>
 
     <!-- date range filters for the overviews -->
-    <div class="filters grid md:grid-cols-2 gap-4 mb-4">
+    <div class="filters grid md:grid-cols-5 gap-4 mb-4">
+      <div></div><div></div>
       <DateRangeFilter v-model="donationDateRange" label="Donations date range" placeholder="All time" />
       <DateRangeFilter v-model="grantDateRange" label="Grants date range" placeholder="All time" />
     </div>
