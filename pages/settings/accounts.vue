@@ -88,6 +88,13 @@ const showEdit = ref(false);
 const usersOBJ = await useFetch("/api/user");
 const users = ref(usersOBJ.data.value?.data ?? []);
 
+function onRequestAccepted(account: (typeof users.value)[number]){
+  users.value.push(account);
+}
+function onRequestRemoved(id: string){
+  requests.value = requests.value.filter((request) => request.id !== id);
+}
+
 const user:Ref<{
     id: string;
     name: string;
