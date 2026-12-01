@@ -2,7 +2,7 @@
     <div class="bg-[#e5e9ec] rounded-md p-6 w-[900px] max-w-full max-h-[80vh] overflow-y-auto">
         <div class="flex justify-between items-center mb-4">
             <h1 class="form-title">Email History</h1>
-            <button class="form-button bg-red-600 hover:bg-red-700" @click="props.close">Close</button>
+            <button class="form-button bg-slate-600 hover:bg-slate-700" @click="props.close">Close</button>
         </div>
 
         <div v-if="!selected" class="bg-white rounded-lg shadow-lg overflow-x-auto">

@@ -39,18 +39,18 @@
 					<VeeErrorMessage v-if="submitCount > 0" class="text-red-500" name="eventDate" />
 				</div>
 			</div>
-
+			<div class="px-1 mb-5">
 			<h2 class="form-field-label mb-2">Description</h2>
 			<VeeField autocomplete="off" :disabled="viewOnly" v-slot="{ field }" name="description">
 				<textarea
 					v-bind="field"
 					:disabled="viewOnly"
-					rows="5"
 					placeholder="Add a description for this event"
+					
 					class="form-field focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
 				></textarea>
 			</VeeField>
-
+			</div>
 			<div class="flex justify-center gap-4 my-3">
 				<button type="button" class="form-button bg-gray-600 hover:bg-gray-700" @click="cancelSubmisison?.()">Cancel</button>
 				<button v-if="!viewOnly" class="form-button bg-blue-600 hover:bg-blue-700">Submit</button>

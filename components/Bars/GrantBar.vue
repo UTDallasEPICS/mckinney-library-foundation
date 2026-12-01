@@ -8,7 +8,7 @@
             <NuxtLink to = '/grants/'default>
                 <button 
                 class="disabled:bg-slate-600 disabled:cursor-default px-3 py-1 rounded hover:bg-slate-600 transition cursor-pointer"
-                :disabled="route.path === '/grants/'"
+                :disabled="route.path === '/grants/' || route.path === '/grants'"
                 >
                     View Grants
                 </button>

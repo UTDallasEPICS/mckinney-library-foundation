@@ -101,9 +101,9 @@ if (session.value?.user) {
 const sidebarButtons = [
     { name:"Donations", link:"/donations", icon: "/icons/dollar-sign.svg", accessLevel:0 },
     { name:"Donors", link:"/donations/donors", icon: "/icons/people.svg", accessLevel:0 },
-    { name:"Grants", link:"/grants", icon: "/icons/eye.svg", accessLevel:0 },
+    { name:"Grants", link:"/grants", icon: "/icons/dollar-sign.svg", accessLevel:0 },
     { name:"Grantors", link:"/grants/grantors", icon: "/icons/people.svg", accessLevel:0 },
-    { name:"Events", link:"/events", icon: "/icons/eye.svg", accessLevel:1 },
+    { name:"Events", link:"/events", icon: "/icons/calendar.svg", accessLevel:1 },
     { name:"Accounts", link:"/settings/accounts", icon: "/icons/people.svg", accessLevel:2 }
 ]
 
