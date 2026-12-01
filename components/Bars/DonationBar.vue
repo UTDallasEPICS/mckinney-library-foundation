@@ -9,12 +9,18 @@
         Add Donation
       </button>
       <NuxtLink to="/donations/" default>
-        <button class="px-3 py-1 rounded hover:bg-slate-600 transition cursor-pointer">
+        <button 
+        class="disabled:bg-slate-600 disabled:cursor-default px-3 py-1 rounded hover:bg-slate-600 transition cursor-pointer"
+        :disabled="route.path === '/donations/'"
+        >
           View Donations
         </button>
       </NuxtLink>
       <NuxtLink to="/donations/donors">
-        <button class="px-3 py-1 rounded hover:bg-slate-600 transition cursor-pointer">
+        <button 
+        class="disabled:bg-slate-600 disabled:cursor-default px-3 py-1 rounded hover:bg-slate-600 transition cursor-pointer"
+        :disabled="route.path === '/donations/donors'"
+        >
           View Donors
         </button>
       </NuxtLink>
@@ -96,6 +102,7 @@ const { postDonation, donationsData } = useDonation();
 const { postDonor, donors: donorData } = useDonor();
 const { eventsData, postEvent } = useEvent();
 
+const route = useRoute();
 const heldDonor = ref();
 const addDonation = ref(false);
 const addDonor = ref(false);

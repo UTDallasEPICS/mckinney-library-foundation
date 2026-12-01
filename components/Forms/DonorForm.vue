@@ -58,7 +58,7 @@
             </div>
             <div v-if="viewOnly" class="grid grid-cols-3 gap-4 mb-5">
              <div class="col-span-1">
-                <h2 class="form-field-label">completed donations</h2>
+                <h2 class="form-field-label">Completed donations</h2>
                 <p class="w-full px-3 py-2 bg-white border border-gray-300 rounded text-[#2d3e4d]">
                  {{ props.donor?.donationCount ?? 0 }}
                 </p>
