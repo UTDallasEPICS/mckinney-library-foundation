@@ -12,13 +12,13 @@ export default defineEventHandler(async (event) => {
             where: { id },
             omit: donationOmit,
             include: {
-                event: {
+                Event: {
                 select: {
                     eventName: true,
                     eventDate: true,
                 }
             },
-            donor: true,
+            Donor: true,
             },
         });
         console.log("donation found:", donation);

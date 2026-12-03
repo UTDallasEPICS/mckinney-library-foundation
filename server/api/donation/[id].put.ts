@@ -29,7 +29,7 @@ export default defineEventHandler (async (event)=>{
         const updateDonation = await prisma.$transaction(async (tx) => {
             const previousDonation = await tx.donation.findUnique({
                 where: { id },
-                include: { donor: true, event: true },
+                include: { Donor: true, Event: true },
             });
 
             if (!previousDonation) {
@@ -74,14 +74,14 @@ export default defineEventHandler (async (event)=>{
                     lastEditDate: new Date(),
                 },
                 include: {
-                event: {
+                Event: {
                     select: {
                         eventName: true,
                         eventDate: true,
                     }
                 },
-                    donor: true,
-                    boardMember:{
+                    Donor: true,
+                    BoardMember:{
                     select:{
                         name:true
                     }
@@ -96,8 +96,8 @@ export default defineEventHandler (async (event)=>{
                 "DONATION",
                 donation.id,
                 {
-                    donor: previousDonation.donor?.name ?? null,
-                    event: previousDonation.event?.eventName ?? null,
+                    Donor: previousDonation.Donor?.name ?? null,
+                    Event: previousDonation.Event?.eventName ?? null,
                     method: previousDonation.method,
                     monetaryAmount: previousDonation.monetaryAmount,
                     nonMonetaryAmount: previousDonation.nonMonetaryAmount,
@@ -108,8 +108,8 @@ export default defineEventHandler (async (event)=>{
                     receivedDate: previousDonation.receivedDate?.toISOString() ?? null,
                 },
                 {
-                    donor: donation.donor?.name ?? null,
-                    event: donation.event?.eventName ?? null,
+                    Donor: donation.Donor?.name ?? null,
+                    Event: donation.Event?.eventName ?? null,
                     method: donation.method,
                     monetaryAmount: donation.monetaryAmount,
                     nonMonetaryAmount: donation.nonMonetaryAmount,

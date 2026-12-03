@@ -10,18 +10,18 @@ export default defineEventHandler(async (event) => {
         const donations = await prisma.donation.findMany({
             omit: donationOmit,
             include: {
-                event: {
+                Event: {
                     select: {
                         eventName: true,
                         eventDate: true,
                     }
                 },
-                boardMember: {
+                BoardMember: {
                     select: {
                         name: true,
                     }
                 },
-                donor: {
+                Donor: {
                     select: {
                         name: true,
                     }

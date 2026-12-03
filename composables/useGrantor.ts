@@ -35,7 +35,7 @@ export const useGrantor = () => {
         if (result.data) {
             grantors.value.push({
                 ...result.data,
-                grants: result.data.grants ?? [],
+                Grants: result.data.Grants ?? [],
             });
             await refreshNuxtData('grantors-list');
         }

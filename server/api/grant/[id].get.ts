@@ -11,8 +11,8 @@ export default defineEventHandler(async (event) => {
         const grant = await prisma.grant.findUnique({
             where: {id:grantId},
             include: {
-                boardMember: true,
-                grantor: true,
+                BoardMember: true,
+                Grantor: true,
             }
         });
         return { 

@@ -6,12 +6,12 @@ export default defineEventHandler(async (event) =>{
         await requireSession(event, 0);
         const data = await prisma.grantor.findMany({
             include:{
-                grants:{
+                Grants:{
                     orderBy:{
                         receivedDate: 'asc'
                     }
                 },
-                boardMember: true,
+                BoardMember: true,
             }
         });
         return{

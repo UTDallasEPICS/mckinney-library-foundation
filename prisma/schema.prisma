@@ -30,14 +30,14 @@ model User {
   image         String?
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @default(now()) @updatedAt
-  donations     Donation[]
-  donors        Donor[]
+  Donations     Donation[]
+  Donors        Donor[]
   Events        Event[]
-  grants        Grant[]
-  grantors      Grantor[]
-  sessions      Session[]
-  emailLogs     EmailLog[]
-  logs          AuditLog[]
+  Grants        Grant[]
+  Grantors      Grantor[]
+  Sessions      Session[]
+  EmailLogs     EmailLog[]
+  Logs          AuditLog[]
 
   @@map("user")
 }
@@ -51,7 +51,7 @@ model Session {
   ipAddress String?
   userAgent String?
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("session")
 }
@@ -79,8 +79,8 @@ model Donor {
   webLink                String?
   isAuthor               Boolean    @default(false)
   organization           String?
-  donations              Donation[]
-  boardMember            User?      @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
+  Donations              Donation[]
+  BoardMember            User?      @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
   Events                 Event[]    @relation("DonorToEvent")
 }
 
@@ -95,8 +95,8 @@ model Grantor {
   notes                  String?
   webLink                String?
   organization           String?
-  grants                 Grant[]
-  boardMember            User?   @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
+  Grants                 Grant[]
+  BoardMember            User?   @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
 }
 
 model Donation {
@@ -114,9 +114,9 @@ model Donation {
   reason            String?
   receivedDate      DateTime?
   lastEditDate      DateTime?
-  event             Event?    @relation(fields: [eventId], references: [id], onDelete: Restrict)
-  donor             Donor?    @relation(fields: [donorId], references: [id], onDelete: Restrict)
-  boardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
+  Event             Event?    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  Donor             Donor?    @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  BoardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
 }
 
 model Grant {
@@ -134,37 +134,37 @@ model Grant {
   receivedDate      DateTime?
   lastEditDate      DateTime?
   fileName          String?
-  grantor           Grantor?  @relation(fields: [grantorId], references: [id], onDelete: Restrict)
-  boardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
+  Grantor           Grantor?  @relation(fields: [grantorId], references: [id], onDelete: Restrict)
+  BoardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
 }
 
 model Event {
   id                String    @id @default(cuid())
   boardMemberId     String?
-  boardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
+  BoardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
   eventName         String
   eventDate         DateTime?
   description       String?
   //like
-  donors            Donor[]   @relation("DonorToEvent")
-  donations         Donation[]
+  Donors            Donor[]   @relation("DonorToEvent")
+  Donations         Donation[]
 }
 
 model EmailLog {
   id            String           @id @default(cuid())
   sentAt        DateTime         @default(now())
   senderId      String?
-  sender        User?            @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  Sender        User?            @relation(fields: [senderId], references: [id], onDelete: SetNull)
   recipientType String           
   subject       String
   body          String
-  recipients    EmailRecipient[]
+  Recipients    EmailRecipient[]
 }
 
 model EmailRecipient {
   id         String   @id @default(cuid())
   emailLogId String
-  emailLog   EmailLog @relation(fields: [emailLogId], references: [id], onDelete: Cascade)
+  EmailLog   EmailLog @relation(fields: [emailLogId], references: [id], onDelete: Cascade)
   donorId    String?
   grantorId  String?
   name       String   
@@ -182,7 +182,7 @@ model AuditLog {
   createdAt         DateTime  @default(now())
   snapshot          Json?
 
-  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  User User? @relation(fields: [userId], references: [id], onDelete: SetNull)
   @@map("auditLog")
 }
 

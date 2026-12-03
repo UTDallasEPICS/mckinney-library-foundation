@@ -64,7 +64,7 @@ function matchesFiscalYear(date: Date | null) {
 const fiscalYearRows = computed(() => props.data.filter((row) => matchesFiscalYear(row.donation.receivedDate)))
 
 function eventName(row: DonationRow) {
-    const event = row.donation.event as unknown as { eventName?: string } | string | null
+    const event = row.donation.Event as unknown as { eventName?: string } | string | null
     return (typeof event === 'object' ? event?.eventName : event) ?? ''
 }
 

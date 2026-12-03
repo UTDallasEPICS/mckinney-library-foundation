@@ -56,7 +56,7 @@ export default eventHandler(async (event)=>{
                         recipientType: body.recipientType,
                         subject: body.subject,
                         body: body.text,
-                        recipients: {
+                        Recipients: {
                             create: body.recipients.map((r: { id: string, name: string, email: string }) => ({
                                 donorId: body.recipientType === "donor" ? r.id : null,
                                 grantorId: body.recipientType === "grantor" ? r.id : null,

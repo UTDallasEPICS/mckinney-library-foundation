@@ -23,8 +23,8 @@ export function useGrant() {
         receivedDate: grant.receivedDate ? new Date(grant.receivedDate) : null,
         lastEditDate: grant.lastEditDate ? new Date(grant.lastEditDate) : null,
       },
-      grantor: grant.grantor,
-      boardMember: grant.boardMember,
+      grantor: grant.Grantor,
+      boardMember: grant.BoardMember,
     };
   }
 

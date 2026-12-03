@@ -47,8 +47,8 @@ export default defineEventHandler(async (event) => {
                     lastEditDate: new Date(),
                 },
                 include: {
-                    boardMember: true,
-                    grantor: true,
+                    BoardMember: true,
+                    Grantor: true,
                 }
             });
             await registerDropdownValue(tx, "grantPurpose", body.purpose);
@@ -62,7 +62,7 @@ export default defineEventHandler(async (event) => {
                 createdGrant.id,
                 {},
                 {
-                    grantor: createdGrant.grantor?.name || "Anonymous",
+                    Grantor: createdGrant.Grantor?.name || "Anonymous",
                     purpose: createdGrant.purpose,
                     method: createdGrant.method,
                     monetaryAmount: createdGrant.monetaryAmount,

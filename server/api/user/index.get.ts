@@ -8,10 +8,10 @@ export default defineEventHandler(async (event) =>{
             include: {
                 _count: {
                     select: {
-                        donations: true,
-                        donors: true,
-                        grants: true,
-                        grantors: true,
+                        Donations: true,
+                        Donors: true,
+                        Grants: true,
+                        Grantors: true,
                         Events: true,
                     },
                 },

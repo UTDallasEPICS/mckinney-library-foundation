@@ -378,10 +378,10 @@ function getActorName(log: any) {
   const savedActorName = log.snapshot?.actorName?.trim();
   if (savedActorName) return savedActorName;
 
-  const name = log.user?.name?.trim();
+  const name = log.User?.name?.trim();
   if (name) return name;
 
-  const email = log.user?.email?.trim();
+  const email = log.User?.email?.trim();
   if (email) return email;
 
   return log.userId ? "Unknown User" : "System";
