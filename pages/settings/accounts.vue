@@ -88,13 +88,6 @@ const showEdit = ref(false);
 const usersOBJ = await useFetch("/api/user");
 const users = ref(usersOBJ.data.value?.data ?? []);
 
-function onRequestAccepted(account: (typeof users.value)[number]){
-  users.value.push(account);
-}
-function onRequestRemoved(id: string){
-  requests.value = requests.value.filter((request) => request.id !== id);
-}
-
 const user:Ref<{
     id: string;
     name: string;
@@ -112,19 +105,30 @@ async function addAccount(){
   showAdd.value = true;
 }
 async function createAccount(values:Record<string,any>){
+  try{
+    const result = await $fetch("/api/user",{
+      method: "POST",
+      body:{
+        name: values.fName.trim() + " " + values.lName.trim(),
+        email: values.email.trim().toLowerCase(),
+        permission: parseInt(values.permission),
+      }
+    });
+    if(!result.data){
+      throw new Error("Failed to create account");
+    }
+    // Add the new account to the table right away so it shows without a reload.
+    users.value.push({ ...result.data, hasCreatedData: false });
     toasts.add({
       title: "Account created!"
     });
-    const info = await $fetch("/api/user",{
-        method: "POST",
-        body:{
-            name: values.fName + " " + values.lName,
-            email: values.email.toLowerCase(),
-            permission: parseInt(values.permission),
-            permissionLevel:permissionLevel.value
-        }
-    });
     cancelFunction();
+  }catch(error:any){
+    toasts.add({
+      title: error?.data?.message ?? error?.message ?? "Failed to create account",
+      color: "error"
+    });
+  }
 }
 async function editAccount(values: Record<string, any>){
   const name = values.fName.trim() + ' ' + values.lName.trim();
