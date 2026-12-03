@@ -1,7 +1,7 @@
 import type { Donor } from "~~/server/utils/generated/prisma/browser";
 
 export const useDonor = () => {
-  const { data: rawData } = useFetch("/api/donor");
+  const { data: rawData } = useFetch("/api/donor", { key: "donors-list" });
 
   const donors = useState<any[]>("donors-data", () => []);
 
@@ -38,7 +38,11 @@ export const useDonor = () => {
       },
     });
     if (result.data) {
-      donors.value.push(result.data);
+      donors.value.push({
+        ...result.data,
+        donations: result.data.donations ?? [],
+      });
+      await refreshNuxtData("donors-list");
     }
     return result;
   };
@@ -69,6 +73,7 @@ export const useDonor = () => {
       const idx = donors.value.findIndex((d) => d.id === values.id);
       // The response omits donations and donationCount, so keep the row's existing ones.
       if (idx !== -1) donors.value[idx] = { ...donors.value[idx], ...result.data };
+      await refreshNuxtData("donors-list");
     }
     return result;
   };
@@ -82,6 +87,7 @@ export const useDonor = () => {
     if (result.success) {
       const idx = donors.value.findIndex((d) => d.id === donor.id);
       if (idx !== -1) donors.value.splice(idx, 1);
+      await refreshNuxtData("donors-list");
     }
     return result;
   };

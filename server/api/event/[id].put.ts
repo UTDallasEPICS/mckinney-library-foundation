@@ -77,6 +77,11 @@ export default defineEventHandler(async (event) => {
                             name: true,
                         },
                     },
+                    donations: {
+                        include: {
+                            donor: true,
+                        },
+                    },
                 },
             });
 

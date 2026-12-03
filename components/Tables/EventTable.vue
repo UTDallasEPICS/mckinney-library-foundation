@@ -39,13 +39,22 @@
             >
                 Edit
             </button>
-            <button
+            <UTooltip
                 v-if="permissionLevel > 0"
-                class="rounded-md text-sm font-medium outline-none h-9 py-2 bg-red-600 hover:bg-red-700 text-white px-6 form-button"
-                @click="deleteFunction(row.event.id, props.data.indexOf(row))"
+                text="Cannot delete an event with donations."
+                :disabled="row.event.donations.length === 0"
+                :delay-duration="0"
             >
-                Delete
-            </button>
+                <span class="inline-flex">
+                    <button
+                        :disabled="row.event.donations.length > 0"
+                        class="disabled:cursor-default disabled:bg-slate-300 rounded-md text-sm font-medium outline-none h-9 py-2 bg-red-600 hover:bg-red-700 text-white px-6 form-button"
+                        @click="deleteFunction(row.event.id, props.data.indexOf(row))"
+                    >
+                        Delete
+                    </button>
+                </span>
+            </UTooltip>
             <button
                 class="rounded-md text-sm font-medium outline-none h-9 py-2 bg-green-600 hover:bg-green-700 text-white px-6 form-button"
                 @click="viewFunction(row, props.data.indexOf(row))"

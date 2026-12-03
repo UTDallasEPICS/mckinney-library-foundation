@@ -1,5 +1,6 @@
 import prisma from '~~/server/utils/prisma'
 import { writeAuditLog } from "~~/server/utils/auditLog";
+import { registerDropdownValue } from "~~/server/utils/dropdownCategories";
 import { requireSession } from "~~/server/utils/requireSession";
 
 export default defineEventHandler(async (event) => {
@@ -50,6 +51,8 @@ export default defineEventHandler(async (event) => {
                     grantor: true,
                 }
             });
+            await registerDropdownValue(tx, "grantPurpose", body.purpose);
+            await registerDropdownValue(tx, "grantMethod", body.method);
 
             await writeAuditLog(
                 tx,

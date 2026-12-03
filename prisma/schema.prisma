@@ -187,3 +187,14 @@ model AuditLog {
 }
 
 
+
+model DropdownOption {
+  id        String   @id @default(cuid())
+  category  String   // "grantPurpose" | "grantMethod" | "donationMethod"
+  value     String
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([category, value])
+}

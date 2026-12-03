@@ -1,5 +1,6 @@
 import prisma from '~~/server/utils/prisma'
 import { writeAuditLog } from "~~/server/utils/auditLog";
+import { registerDropdownValue } from "~~/server/utils/dropdownCategories";
 import { requireSession } from "~~/server/utils/requireSession";
 import { z } from "zod";
 
@@ -52,6 +53,9 @@ export default defineEventHandler(async (event) => {
                     grantor: true,
                 }
             });
+            if (body.purpose !== previousGrant.purpose) await registerDropdownValue(tx, "grantPurpose", body.purpose);
+            if (body.method !== previousGrant.method) await registerDropdownValue(tx, "grantMethod", body.method);
+
 
             const snapshotDate = (date: Date | null) => date?.toISOString() ?? null;
             await writeAuditLog(

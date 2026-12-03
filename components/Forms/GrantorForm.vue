@@ -1,89 +1,187 @@
 <template>
-    <div class="bg-[#e5e9ec] rounded-md p-6 flex justify-center items-start">
-        <VeeForm :initial-values="initValues" :validation-schema="schema" va @submit="submitGrantor" class= "w-full sm:w-[700px] max-h-[80vh] overflow-y-auto">
-            <div class = "px-6 pt-6 pb-5">
-              <h1 class = "form-title"> Grantor Information</h1>
-            </div>     
-            <VeeField autocomplete="off" hidden name="id"></VeeField>
-            <VeeField autocomplete="off" hidden name="index"></VeeField>  
-            <div class="grid gap-6 px-6 mb-4">
-                <h2 class="form-field-label">Grantor <span class = "text-red-500">*</span></h2>
-                <VeeField autocomplete="off" :disabled="viewOnly" name="grantorName" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"></VeeField>
-                <VeeErrorMessage class="text-red-500" name= "grantorName" />
-            </div>
+  <div
+    class="w-[90vw] sm:w-[80vw] lg:w-[700px] max-h-[90vh] overflow-y-auto rounded-lg bg-[#e5e9ec] p-4 sm:p-6"
+  >
+    <h1 class="form-title mb-6">Grantor Information</h1>
 
-            <div class = "grid grid-cols-3 gap-4 px-6 mb-5">
-                <h2 class = "form-field-label"> Phone </h2>
-                <h2 class = "form-field-label"> Email </h2>
-                <h2 class = "form-field-label"> Communication Preference </h2>        
-                <VeeField autocomplete="off" :disabled="viewOnly" name="phone" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"></VeeField>
-                <VeeField autocomplete="off" :disabled="viewOnly" name="email" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"></VeeField>
-                <VeeField v-slot="{field}" autocomplete="off" :disabled="viewOnly" name="preferredCommunication"class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
-                    <select :disabled="viewOnly" v-bind="field" class="w-full px-3 py-2 bg-white border border-gray-300 rounded text-[#2d3e4d] focus:outline-none focus:ring-2 focus:ring-[#5a6a77] cursor-pointer">
-                        <option :value="null">None</option>
-                        <option value = 0> Phone </option>
-                        <option value = 1> Email </option> 
-                    </select>
-                </VeeField>
-                <VeeErrorMessage class="text-red-500" name="phone" />
-                <VeeErrorMessage class="text-red-500" name="email" />
-            </div>
-            <div class = "grid grid-cols-3 gap-4 px-6 mb-5">
-                <h2 class = "form-field-label"> Organization </h2>
-                <h2 class = "form-field-label"> Address </h2>
-                <h2 class = "form-field-label"> Web Link </h2>
-                <VeeField v-slot="{field}" autocomplete="off" :disabled="viewOnly" name="organization" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
-                    <input :disabled="viewOnly" autocomplete="off" v-bind="field" list="method-list" class="w-full px-3 py-2 bg-white border border-gray-300 rounded text-[#2d3e4d] focus:outline-none focus:ring-2 focus:ring-[#5a6a77]">
-                        <datalist id="method-list">
-                            <option></option>
-                            <option v-if="organizations.length > 0" v-for="organization in organizations" :value="organization"></option>
-                        </datalist>
-                    </input>
-                </VeeField> 
-                <VeeField autocomplete="off" :disabled="viewOnly" name="address" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"></VeeField> 
-                <VeeField autocomplete="off" :disabled="viewOnly" name="webLink"class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"></VeeField>
-            </div>
-            <div class="px-6 pb-6">
-            <h2 class = "form-field-label mb-3"> Notes </h2>
-                <VeeField autocomplete="off" v-slot="{field}" :disabled="viewOnly" name="notes">
-                    <textarea :disabled="viewOnly" v-bind="field" class="form-field focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"></textarea>
-                </VeeField>
-            </div>
-            <div class="flex justify-center gap-4 pb-6">
-                <button @click="cancelSubmisison()" class ="form-button bg-gray-600 hover:bg-gray-700">Cancel</button>
-                <button v-if="!viewOnly" class ="form-button bg-blue-600 hover:bg-blue-700">Submit</button>
-            </div>         
-        </VeeForm>
-    </div>
+    <UForm
+      :schema="schema"
+      :state="form"
+      class="w-full space-y-5"
+      @submit="handleSubmit"
+    >
+      <UFormField label="Grantor" name="grantorName" required>
+        <UInput
+          v-model="form.grantorName"
+          :disabled="viewOnly"
+          class="w-full"
+        />
+      </UFormField>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <UFormField label="Phone" name="phone">
+          <UInput
+            v-model="form.phone"
+            type="tel"
+            :disabled="viewOnly"
+            class="w-full"
+          />
+        </UFormField>
+
+        <UFormField label="Email" name="email">
+          <UInput
+            v-model="form.email"
+            type="email"
+            :disabled="viewOnly"
+            class="w-full"
+          />
+        </UFormField>
+
+        <UFormField
+          label="Communication Preference"
+          name="preferredCommunication"
+        >
+          <USelect
+            v-model="form.preferredCommunication"
+            :items="communicationOptions"
+            value-key="value"
+            :disabled="viewOnly"
+            class="w-full"
+          />
+        </UFormField>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <UFormField label="Organization" name="organization">
+          <UInput
+            v-model="form.organization"
+            list="organization-list"
+            :disabled="viewOnly"
+            class="w-full"
+          />
+          <datalist id="organization-list">
+            <option
+              v-for="organization in organizations"
+              :key="organization"
+              :value="organization"
+            />
+          </datalist>
+        </UFormField>
+
+        <UFormField label="Address" name="address">
+          <UInput v-model="form.address" :disabled="viewOnly" class="w-full" />
+        </UFormField>
+
+        <UFormField label="Web Link" name="webLink">
+          <UInput
+            v-model="form.webLink"
+            type="url"
+            :disabled="viewOnly"
+            class="w-full"
+          />
+        </UFormField>
+      </div>
+
+      <UFormField label="Notes" name="notes">
+        <UTextarea
+          v-model="form.notes"
+          :disabled="viewOnly"
+          :rows="4"
+          class="w-full"
+        />
+      </UFormField>
+
+      <div class="flex flex-col-reverse sm:flex-row justify-center gap-3 pt-4">
+        <UButton
+          type="button"
+          color="neutral"
+          variant="outline"
+          :disabled="isSubmitting"
+          class="justify-center"
+          @click="cancelSubmisison"
+        >
+          {{ viewOnly ? "Close" : "Cancel" }}
+        </UButton>
+
+        <UButton
+          v-if="!viewOnly"
+          type="submit"
+          :loading="isSubmitting"
+          class="justify-center"
+        >
+          Submit
+        </UButton>
+      </div>
+    </UForm>
+  </div>
 </template>
 
 <script setup lang="ts">
-import type { Grantor } from '~~/server/utils/generated/prisma/browser';
-import * as yup from 'yup';
+import type { Grantor } from "~~/server/utils/generated/prisma/browser";
+import type { FormSubmitEvent } from "@nuxt/ui";
+import * as yup from "yup";
 
-    const props = defineProps<{
-        grantor?:Grantor,
-        cancelSubmisison:() => void,
-        submitGrantor: (values: Record<string,any>) => Promise<void>
-        organizations:string[],
-        viewOnly: boolean
-        index?:number
+const props = defineProps<{
+  grantor?: Grantor;
+  cancelSubmisison: () => void;
+  submitGrantor: (values: Record<string, any>) => Promise<void>;
+  organizations: string[];
+  viewOnly: boolean;
+  index?: number;
 }>();
 
-const initValues = props.grantor?{
-    index:props.index, 
-    id: props.grantor.id,
-    grantorName: props.grantor.name,
-    organization: props.grantor.organization,
-    email: props.grantor.email,
-    phone:props.grantor.phone,
-    address:props.grantor.address,
-    preferredCommunication:props.grantor.preferredCommunication,
-    notes:props.grantor.notes,
-    webLink:props.grantor.webLink
-}: undefined
+const communicationOptions = [
+  { label: "None", value: "none" },
+  { label: "Phone", value: "0" },
+  { label: "Email", value: "1" },
+];
+
+const form = reactive({
+  id: props.grantor?.id ?? "",
+  index: props.index,
+  grantorName: props.grantor?.name ?? "",
+  organization: props.grantor?.organization ?? "",
+  email: props.grantor?.email ?? "",
+  phone: props.grantor?.phone ?? "",
+  address: props.grantor?.address ?? "",
+  preferredCommunication: props.grantor?.preferredCommunication || "none",
+  notes: props.grantor?.notes ?? "",
+  webLink: props.grantor?.webLink ?? "",
+});
 
 const schema = yup.object({
-    grantorName: yup.string().required("Enter anonymous if grantor unknown"),
-})
+  grantorName: yup.string().required("Enter anonymous if grantor unknown"),
+
+  organization: yup.string().defined(),
+  email: yup.string().email("Enter a valid email address").defined(),
+  phone: yup.string().defined(),
+  address: yup.string().defined(),
+  preferredCommunication: yup.string().defined(),
+  notes: yup.string().defined(),
+  webLink: yup.string().defined(),
+});
+
+type GrantorFormValues = yup.InferType<typeof schema>;
+
+const isSubmitting = ref(false);
+
+async function handleSubmit(event: FormSubmitEvent<GrantorFormValues>) {
+  if (props.viewOnly || isSubmitting.value) return;
+
+  isSubmitting.value = true;
+
+  try {
+    await props.submitGrantor({
+      ...event.data,
+      id: form.id,
+      index: form.index,
+      preferredCommunication:
+        event.data.preferredCommunication === "none"
+          ? ""
+          : event.data.preferredCommunication,
+    });
+  } finally {
+    isSubmitting.value = false;
+  }
+}
 </script>

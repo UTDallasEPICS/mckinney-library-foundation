@@ -1,27 +1,13 @@
 import type { Grant, Grantor } from "~~/server/utils/generated/prisma/browser";
+import { useDropdownOptions } from "./useDropdownOptions";
 
 export const useGrantsDropDown = (grants:{grant:Grant, boardMember:{name:string}| null, grantor: {name: string} | null}[]) => {
-    const grantPurposes: ComputedRef<string[]> = computed(() => {
-    if (grants) {
-        const uniquePurposes = new Set(
-            grants.map((row) => row.grant.purpose).filter((purpose) => purpose != null)
-        )
-        return Array.from(uniquePurposes)
-    }
-    return []
-})
-    const grantMethods:ComputedRef<string[]> = computed(() => {
-        if (grants) {
-            const uniqueMethods = new Set(
-                grants.map(row => row.grant.method).filter((method) => method != null)
-            )
-            return Array.from(uniqueMethods)
-        }
-        return []
-    }) 
+    // Options come only from the managed DropdownOption table (seeded from existing
+    // records by the migration, and extended whenever a form saves a new value).
+    // No fallback to record values, or deleted options would reappear.
     return {
-        grantPurposes,
-        grantMethods
+        grantPurposes: useDropdownOptions('grantPurpose').values,
+        grantMethods: useDropdownOptions('grantMethod').values,
     }
 }
 
