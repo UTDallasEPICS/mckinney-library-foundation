@@ -104,6 +104,7 @@ async function formSubmit(values:Record<string, any>){
         email: values.email,
         type: "sign-in",
       });
+      
       if(error){
        console.log(error);
       }

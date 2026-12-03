@@ -34,7 +34,7 @@
                                 class="block w-full text-left px-3 py-2 text-[#2d3e4d] hover:bg-gray-100"
                                 @mousedown.prevent="selectExistingDonor(donor.donor.name)"
                             >
-                                {{ donor.donor.name }}
+                                {{ getDonorExtras(donor.donor) }}
                             </button>
 
                             <button
@@ -252,6 +252,7 @@ function selectExistingDonor(donorName: string) {
     currentDonorInput.value = donorName;
     donorInputEl.value.dispatchEvent(new Event('input', { bubbles: true }));
     donorInputEl.value.dispatchEvent(new Event('change', { bubbles: true }));
+    setNameFromDonor(donorName);
     isDonorDropdownOpen.value = false;
 }
 
@@ -276,6 +277,26 @@ function closeDonorDropdown() {
     setTimeout(() => {
         isDonorDropdownOpen.value = false;
     }, 100);
+}
+
+function getDonorExtras(donor: Donor) {
+    let hasMultiple = false;
+    filteredDonorOptions.value.forEach((entry) => {
+        if (entry.donor.name === donor.name && entry.donor.id !== donor.id) {
+            hasMultiple = true;
+            return;
+        }
+    });
+    if (hasMultiple) {
+        let extra = donor?.organization || donor?.phone || donor?.email || donor?.webLink || donor?.address;
+        if (donor.preferredCommunication == "1") { // prefers email
+            extra = donor?.organization || donor?.email || donor?.phone || donor?.webLink || donor?.address;
+        }
+        if (extra) {
+            return donor.name + " (" +  extra + ")"
+        }
+    }
+    return donor.name;
 }
 
 // event dropdown

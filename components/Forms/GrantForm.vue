@@ -34,7 +34,7 @@
                                 class="block w-full text-left px-3 py-2 text-[#2d3e4d] hover:bg-gray-100"
                                 @mousedown.prevent="selectExistingGrantor(grantor.grantor.name)"
                             >
-                                {{ grantor.grantor.name }}
+                                {{ getGrantorExtras(grantor.grantor) }}
                             </button>
 
                             <button
@@ -263,6 +263,24 @@ function closeGrantorDropdown() {
     setTimeout(() => {
         isGrantorDropdownOpen.value = false;
     }, 100);
+}
+
+function getGrantorExtras(grantor: Grantor) {
+    let hasMultiple = false;
+    filteredGrantorOptions.value.forEach((entry) => {
+        if (entry.grantor.name === grantor.name && entry.grantor.id !== grantor.id) {
+            hasMultiple = true;
+            return;
+        }
+    });
+    if (hasMultiple) {
+        let extra = grantor?.organization || grantor?.phone || grantor?.email || grantor?.webLink || grantor?.address;
+        if (grantor.preferredCommunication == "1") { // prefers email
+            extra = grantor?.organization || grantor?.email || grantor?.phone || grantor?.webLink || grantor?.address;
+        }
+        return grantor.name + " (" +  extra + ")"
+    }
+    return grantor.name;
 }
 
 const schema = yup.object({

@@ -104,7 +104,7 @@ const sidebarButtons = [
     { name:"Grants", link:"/grants", icon: "/icons/dollar-sign.svg", accessLevel:0 },
     { name:"Grantors", link:"/grants/grantors", icon: "/icons/people.svg", accessLevel:0 },
     { name:"Events", link:"/events", icon: "/icons/calendar.svg", accessLevel:1 },
-    { name:"Accounts", link:"/settings/accounts", icon: "/icons/people.svg", accessLevel:2 }
+    { name:"Accounts", link:"/settings/accounts", icon: "/icons/settings.svg", accessLevel:2 }
 ]
 
 // date range filters for the totals below

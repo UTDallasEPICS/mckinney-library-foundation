@@ -67,6 +67,11 @@ import { ref } from 'vue';
 import AccountTable from '~/components/Tables/AccountTable.vue';
 import AccountForm from '~/components/Forms/AccountForm.vue';
 import { useAuth } from '~/composables/useAuth';
+<<<<<<< HEAD
+//import { useNodeMailer } from '#build/types/nitro-imports';
+=======
+import { useNodeMailer } from '#build/types/nitro-imports';
+>>>>>>> 3a4b97c4db46497007c53d55e6dd28055bcb9ce0
 
 const { data: session } = await useAuth();
 const toasts = useToast();
@@ -124,6 +129,7 @@ async function createAccount(values:Record<string,any>){
             permissionLevel:permissionLevel.value
         }
     });
+    emailNewAccount(values.email.toLowerCase(), values.fName);  
     cancelFunction();
 }
 async function editAccount(values: Record<string, any>){
@@ -155,5 +161,50 @@ function cancelFunction(){
   user.value={id:"",name:"",email:"",permission:0}
   showAdd.value=false
   showEdit.value=false
+}
+<<<<<<< HEAD
+
+async function emailNewAccount(email: string, name: string) {
+=======
+const {sendMail} = useNodeMailer();
+
+async function emailNewAccount(email: string) {
+  let emails: string[] = [];
+  emails.push(email);
+>>>>>>> 3a4b97c4db46497007c53d55e6dd28055bcb9ce0
+  try {
+    await $fetch("/api/email", {
+      method: "POST",
+      body: {
+<<<<<<< HEAD
+        subject: "Access to the MPLF Donor & Grant Tracker",
+        text: "Dear " + name + ","
+        + "Your email account has been added to the list of users! Visit http://localhost:3000/ to log in. "
+        + "\n\nEach time you enter your email to log in, you will recieve a one-time six digit code here in your email that you will need to enter in place of a password.",
+        emails: email,
+      },
+    });
+=======
+        subject: "Access to the tracker",
+        text: "Your email account has been added to the list of users! Visit http://localhost:3000/ to log in. "
+        + "\nEach time you enter your email to log in, you will recieve a one-time six digit code here in your email that you will need to enter in place of a password.",
+        emails: emails,
+      },
+    });
+    /*const subject = "Access to the tracker";
+    const text = "Your email account has been added to the list of users! Visit http://localhost:3000/ to log in. "
+        + "\nEach time you enter your email to log in, you will recieve a one-time six digit code here in your email that you will need to enter in place of a password.";
+    const info = await sendMail({
+                subject,
+                text,
+                bcc: [email],
+            });*/
+>>>>>>> 3a4b97c4db46497007c53d55e6dd28055bcb9ce0
+  } catch (error) {
+    toasts.add({
+      title: "[ERROR] Failed to send email",
+    });
+    console.error(error);
+  }
 }
 </script>
