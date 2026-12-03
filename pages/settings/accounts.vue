@@ -124,6 +124,9 @@ async function createAccount(values:Record<string,any>){
             permissionLevel:permissionLevel.value
         }
     });
+    if (info.success && info.data) {
+      users.value.push(info.data);
+    }
     cancelFunction();
 }
 async function editAccount(values: Record<string, any>){

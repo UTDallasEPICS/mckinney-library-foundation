@@ -3,7 +3,7 @@ import type { Donation } from "~~/server/utils/generated/prisma/browser";
 type DonationEvent = { eventName: string; eventDate: Date | string | null } | null;
 
 export const useDonation = () => {
-    const { data: rawData } = useFetch('/api/donation');
+    const { data: rawData } = useFetch('/api/donation', { key: 'donations-list' });
 
     type DonationRow = {
         donation: Donation & { event?: DonationEvent };
@@ -59,6 +59,7 @@ export const useDonation = () => {
         })
         if (result.data) {
             donationsData.value.push(transformDonation(result.data));
+            await refreshNuxtData('donations-list');
         }
         return result;
     }
@@ -85,6 +86,7 @@ export const useDonation = () => {
             if (idx !== -1) {
                 donationsData.value[idx] = transformDonation(result.data);
             }
+            await refreshNuxtData('donations-list');
         }
         return result;
     }
@@ -100,6 +102,7 @@ export const useDonation = () => {
             if (idx !== -1) {
                 donationsData.value.splice(idx, 1);
             }
+            await refreshNuxtData('donations-list');
         }
         return result;
     }
