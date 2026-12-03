@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
     skip: (page - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
     include: {
-      user: { select: { name: true, email: true } },
+      User: { select: { name: true, email: true } },
     },
   });
 
