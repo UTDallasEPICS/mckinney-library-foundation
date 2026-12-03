@@ -49,12 +49,21 @@
         >
           Unfreeze
         </button>
-        <button
-          class="rounded-md text-sm font-medium outline-none h-9 py-2 bg-red-600 hover:bg-red-700 text-white px-6 form-button"
-          @click="deleteAccount(account.id)"
+        <UTooltip
+          text="Cannot delete a user with existing records."
+          :disabled="!account.hasCreatedData"
+          :delay-duration="0"
         >
-          Delete
-        </button>
+          <span class="inline-flex">
+            <button
+              :disabled="account.hasCreatedData"
+              class="disabled:cursor-default disabled:bg-slate-300 rounded-md text-sm font-medium outline-none h-9 py-2 bg-red-600 hover:bg-red-700 text-white px-6 form-button"
+              @click="deleteAccount(account)"
+            >
+              Delete
+            </button>
+          </span>
+        </UTooltip>
         <button
           v-if="permissionLevel === 3"
           class="rounded-md text-sm font-medium outline-none h-9 py-2 bg-green-600 hover:bg-green-700 text-white px-6 form-button"
@@ -78,6 +87,7 @@ type Account = {
   email: string;
   permission: number;
   status: boolean;
+  hasCreatedData: boolean;
 };
 
 const props = defineProps<{
@@ -135,16 +145,20 @@ async function freezeAccount(account: Account) {
   }
 }
 
-async function deleteAccount(id: string) {
-  const { success } = await $fetch(`/api/user/${id}`, {
+async function deleteAccount(account: Account) {
+  const response = await $fetch<{ success: boolean; message?: string }>(`/api/user/${account.id}`, {
     method: "DELETE",
   });
-  if (success) {
-    const index = props.accounts.findIndex((account) => account.id === id);
+
+  if (response.success) {
+    const index = props.accounts.findIndex((item) => item.id === account.id);
 
     if (index !== -1) {
       props.accounts.splice(index, 1);
     }
+    return;
   }
+
+  account.hasCreatedData = true;
 }
 </script>
