@@ -7,12 +7,17 @@
             </button>
             <NuxtLink to = '/grants/'default>
                 <button 
-                class="px-3 py-1 rounded hover:bg-slate-600 transition cursor-pointer">
+                class="disabled:bg-slate-600 disabled:cursor-default px-3 py-1 rounded hover:bg-slate-600 transition cursor-pointer"
+                :disabled="route.path === '/grants/' || route.path === '/grants'"
+                >
                     View Grants
                 </button>
             </NuxtLink>
             <NuxtLink to="/grants/grantors">
-                <button class="px-3 py-1 rounded hover:bg-slate-600 transition cursor-pointer">
+                <button
+                class="disabled:bg-slate-600 disabled:cursor-default px-3 py-1 rounded hover:bg-slate-600 transition cursor-pointer"
+                :disabled="route.path === '/grants/grantors'"
+                >
                     View Grantors
                 </button>
             </NuxtLink>
@@ -65,6 +70,7 @@ import GrantorForm from '../Forms/GrantorForm.vue';
 const { postGrant, grantsData, uploadGrantAttachment } = useGrant();
 const { postGrantor, grantors: grantorData } = useGrantor();
 
+const route = useRoute();
 const addGrant = ref(false);
 const addGrantor = ref(false);
 const addGrantorWithinGrant = ref(false);

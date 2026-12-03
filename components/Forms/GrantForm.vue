@@ -22,6 +22,7 @@
               v-for="item in grantors"
               :key="item.grantor.id"
               :value="item.grantor.name"
+              :label="getGrantorExtras(item.grantor)"
             />
           </datalist>
         </UFormField>
@@ -315,6 +316,24 @@ const emit = defineEmits<{
 //     isGrantorDropdownOpen.value = false;
 //   }, 100);
 // }
+
+function getGrantorExtras(grantor: Grantor) {
+    let hasMultiple = false;
+    props.grantors.forEach((entry) => {
+        if (entry.grantor.name === grantor.name && entry.grantor.id !== grantor.id) {
+            hasMultiple = true;
+            return;
+        }
+    });
+    if (hasMultiple) {
+        let extra = grantor?.organization || grantor?.phone || grantor?.email || grantor?.webLink || grantor?.address;
+        if (grantor.preferredCommunication == "1") { // prefers email
+            extra = grantor?.organization || grantor?.email || grantor?.phone || grantor?.webLink || grantor?.address;
+        }
+        return grantor.name + " (" +  extra + ")"
+    }
+    return grantor.name;
+}
 
 const schema = yup.object({
   grantorName: yup.string().required("Enter anonymous if grantor unknown"),

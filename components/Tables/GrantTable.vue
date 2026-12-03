@@ -69,7 +69,7 @@ const columns: DataTableColumn<GrantRow>[] = [
     { id: 'monetaryAmount', header: 'Monetary Amount', type: 'number', value: (row) => row.grant.monetaryAmount },
     { id: 'nonMonetaryAmount', header: 'Non-Monetary Amount', value: (row) => row.grant.nonMonetaryAmount },
     { id: 'method', header: 'Payment Method', value: (row) => row.grant.method },
-    { id: 'status', header: 'Status', type: 'select', value: (row) => row.grant.status, options: [{ label: 'Pending', value: '0' }, { label: 'Recieved', value: '1' }], display: (row) => row.grant.status == 0 ? 'pending' : 'recieved', sortDesc: true },
+    { id: 'status', header: 'Status', type: 'select', value: (row) => row.grant.status, options: [{ label: 'Pending', value: '0' }, { label: 'Recieved', value: '1' }], display: (row) => row.grant.status == 0 ? 'Pending' : 'Recieved', sortDesc: true },
     { id: 'receivedDate', header: 'Recieved Date', type: 'date', value: (row) => row.grant.receivedDate, sortDesc: true },
     { id: 'boardName', header: 'Last Editor', value: (row) => row.boardMember?.name },
 ]
@@ -81,7 +81,7 @@ function exportCsv(rows: GrantRow[]) {
         monetaryAmount: row.grant.monetaryAmount ?? '',
         nonMonetaryAmount: row.grant.nonMonetaryAmount ?? '',
         paymentMethod: row.grant.method ?? '',
-        status: row.grant.status === 0 ? 'pending' : 'received',
+        status: row.grant.status === 0 ? 'Pending' : 'Received',
         receivedDate: row.grant.receivedDate ? row.grant.receivedDate.toISOString().split('T')[0] : '',
         lastEditor: row.boardMember?.name ?? '',
     })))

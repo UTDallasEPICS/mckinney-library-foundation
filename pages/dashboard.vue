@@ -101,10 +101,10 @@ if (session.value?.user) {
 const sidebarButtons = [
     { name:"Donations", link:"/donations", icon: "/icons/dollar-sign.svg", accessLevel:0 },
     { name:"Donors", link:"/donations/donors", icon: "/icons/people.svg", accessLevel:0 },
-    { name:"Grants", link:"/grants", icon: "/icons/eye.svg", accessLevel:0 },
+    { name:"Grants", link:"/grants", icon: "/icons/dollar-sign.svg", accessLevel:0 },
     { name:"Grantors", link:"/grants/grantors", icon: "/icons/people.svg", accessLevel:0 },
-    { name:"Events", link:"/events", icon: "/icons/eye.svg", accessLevel:1 },
-    { name:"Accounts", link:"/settings/accounts", icon: "/icons/people.svg", accessLevel:2 },
+    { name:"Events", link:"/events", icon: "/icons/calendar.svg", accessLevel:1 },
+    { name:"Accounts", link:"/settings/accounts", icon: "/icons/settings.svg", accessLevel:2 },
     { name:"Dropdowns", link:"/settings/dropdowns", icon: "/icons/eye.svg", accessLevel:2 }
 ]
 
@@ -129,14 +129,14 @@ const filteredGrants = computed(() =>
 )
 
 function filteredDonors() {
-  const filtered: Donor[] = [];
-  filteredDonations.value.filter((donation) => { if (!filtered.includes(donation.donor) || true) filtered.push(donation.donor) })
+  let filtered: String[] = [];
+  filteredDonations.value.forEach((donation) => { if (!filtered.includes(donation.donor.id)) filtered.push(donation.donor.id) })
   return filtered;
 }
 
 function filteredGrantors() {
-  const filtered: Grantor[] = [];
-  filteredGrants.value.filter((grant) => { if (!filtered.includes(grant.grantor)) filtered.push(grant.grantor) })
+  let filtered: String[] = [];
+  filteredGrants.value.forEach((grant) => { if (!filtered.includes(grant.grantor.id)) filtered.push(grant.grantor.id) })
   return filtered;
 }
 
@@ -166,11 +166,11 @@ function countDescription(itemCount: number, sourceCount: number, item: string, 
 }
 
 const donationsDescription = computed(() =>
-  countDescription(filteredDonations.value.length, filteredDonors.length, 'donation', 'donor', donationDateRange.value)
+  countDescription(filteredDonations.value.length, filteredDonors().length, 'donation', 'donor', donationDateRange.value)
 )
 
 const grantsDescription = computed(() =>
-  countDescription(filteredGrants.value.length, filteredGrantors.length, 'grant', 'grantor', grantDateRange.value)
+  countDescription(filteredGrants.value.length, filteredGrantors().length, 'grant', 'grantor', grantDateRange.value)
 )
 
 

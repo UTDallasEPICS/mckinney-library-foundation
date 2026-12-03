@@ -70,12 +70,12 @@ function eventName(row: DonationRow) {
 
 const columns: DataTableColumn<DonationRow>[] = [
     { id: 'donorName', header: 'Donor', value: (row) => row.donor?.name },
-    { id: 'author', header: 'Author', value: (row) => row.donation.isAuthor ? 'true' : 'false', sortDesc: true },
+    { id: 'author', header: 'Author', value: (row) => row.donation.isAuthor ? 'Yes' : 'No', sortDesc: true },
     { id: 'event', header: 'Event', value: eventName },
     { id: 'monetaryAmount', header: 'Monetary Amount', type: 'number', value: (row) => row.donation.monetaryAmount },
     { id: 'nonMonetaryAmount', header: 'Non-Monetary Amount', value: (row) => row.donation.nonMonetaryAmount },
     { id: 'method', header: 'Payment Method', value: (row) => row.donation.method },
-    { id: 'status', header: 'Status', type: 'select', value: (row) => row.donation.status, options: [{ label: 'Pending', value: '0' }, { label: 'Recieved', value: '1' }], display: (row) => row.donation.status == 0 ? 'pending' : 'recieved', sortDesc: true },
+    { id: 'status', header: 'Status', type: 'select', value: (row) => row.donation.status, options: [{ label: 'Pending', value: '0' }, { label: 'Recieved', value: '1' }], display: (row) => row.donation.status == 0 ? 'Pending' : 'Recieved', sortDesc: true },
     { id: 'frequency', header: 'Frequency', type: 'select', value: (row) => row.donation.frequency,
         options: [
             { label: 'One Time', value: 'ONE_TIME' },
@@ -100,12 +100,12 @@ const columns: DataTableColumn<DonationRow>[] = [
 function exportCsv(rows: DonationRow[]) {
     downloadCsv('donations.csv', rows.map((row) => ({
         donor: row.donor?.name ?? '',
-        author: row.donation.isAuthor ? 'true' : 'false',
+        author: row.donation.isAuthor ? 'Yes' : 'No',
         event: eventName(row),
         monetaryAmount: row.donation.monetaryAmount ?? '',
         nonMonetaryAmount: row.donation.nonMonetaryAmount ?? '',
         paymentMethod: row.donation.method ?? '',
-        status: row.donation.status === 0 ? 'pending' : 'received',
+        status: row.donation.status === 0 ? 'Pending' : 'Received',
         receivedDate: row.donation.receivedDate ? row.donation.receivedDate.toISOString().split('T')[0] : '',
         lastEditor: row.boardMember?.name ?? '',
     })))

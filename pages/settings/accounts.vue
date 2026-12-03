@@ -129,6 +129,7 @@ async function createAccount(values:Record<string,any>){
     toasts.add({
       title: "Account created!"
     });
+    emailNewAccount(values.email.toLowerCase(), values.fName);
     cancelFunction();
   }catch(error:any){
     toasts.add({
@@ -166,5 +167,27 @@ function cancelFunction(){
   user.value={id:"",name:"",email:"",permission:0}
   showAdd.value=false
   showEdit.value=false
+}
+
+async function emailNewAccount(email: string, name: string) {
+  let emails: string[] = [];
+  emails.push(email);
+  try {
+    await $fetch("/api/email", {
+      method: "POST",
+      body: {
+        subject: "Access to the MPLF Donor & Grant Tracker",
+        text: "Dear " + name + ",\n"
+        + "Your email account has been added to the list of users! Visit http://localhost:3000/ to log in. "
+        + "\n\nEach time you enter your email to log in, you will recieve a one-time six digit code here in your email that you will need to enter in place of a password.",
+        emails: emails,
+      },
+    });
+  } catch (error) {
+    toasts.add({
+      title: "[ERROR] Failed to send email",
+    });
+    console.error(error);
+  }
 }
 </script>

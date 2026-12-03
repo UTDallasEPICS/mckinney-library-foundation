@@ -65,7 +65,7 @@ const lastDonation = (row: DonorRow) => row.donations?.[row.donations.length - 1
 
 const columns: DataTableColumn<DonorRow>[] = [
     { id: 'name', header: 'Name', value: (row) => row.donor.name },
-    { id: 'author', header: 'Author', value: (row) => row.donor.isAuthor ? 'true' : 'false', sortDesc: true },
+    { id: 'author', header: 'Author', value: (row) => row.donor.isAuthor ? 'Yes' : 'No', sortDesc: true },
     { id: 'organization', header: 'Organization', value: (row) => row.donor.organization },
     { id: 'email', header: 'Email', value: (row) => row.donor.email },
     { id: 'phone', header: 'Phone', value: (row) => row.donor.phone },
@@ -89,7 +89,7 @@ function formatDate(value: Date | string | null | undefined) {
 function exportCsv(rows: DonorRow[]) {
     downloadCsv('donors.csv', rows.map((row) => ({
         name: row.donor.name ?? '',
-        author: row.donor.isAuthor ? 'true' : 'false',
+        author: row.donor.isAuthor ? 'Yes' : 'No',
         organization: row.donor.organization ?? '',
         email: row.donor.email ?? '',
         phone: row.donor.phone ?? '',
