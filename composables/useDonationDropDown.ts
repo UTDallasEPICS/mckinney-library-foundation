@@ -11,19 +11,10 @@ export const useDonationDropDown = (donations:{donation: Donation,boardMember: {
         }
         return []
     })
-    const donationMethods:ComputedRef<string[]> = computed(() => {
-        if (donations) {
-            const uniqueMethods = new Set(
-                donations.map(row => row.donation.method).filter((method) => method != null)
-            )
-            return Array.from(uniqueMethods)
-        }
-        return []
-    }) 
-    const managedMethods = useDropdownOptions('donationMethod').values
+    // Managed list only; no fallback to record values, or deleted options would reappear.
     return {
         donationEvents,
-        donationMethods: computed(() => managedMethods.value.length > 0 ? managedMethods.value : donationMethods.value)
+        donationMethods: useDropdownOptions('donationMethod').values,
     }
 }
 

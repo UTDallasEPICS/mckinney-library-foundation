@@ -1,9 +1,10 @@
 import prisma from "~~/server/utils/prisma";
 import { requireSession } from "~~/server/utils/requireSession";
+import { writeAuditLog } from "~~/server/utils/auditLog";
 import { isDropdownCategory, renameInRecords } from "~~/server/utils/dropdownCategories";
 
 export default defineEventHandler(async (event) => {
-  await requireSession(event, 2);
+  const session = await requireSession(event, 2);
   const id = getRouterParam(event, "id");
   const body = await readBody(event);
   const value = typeof body?.value === "string" ? body.value.trim() : "";
@@ -12,7 +13,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const option = await prisma.dropdownOption.findUnique({ where: { id } });
-  if (!option || !isDropdownCategory(option.category)) {
+  if (!option || !option.active || !isDropdownCategory(option.category)) {
     throw createError({ statusCode: 404, statusMessage: "Option not found" });
   }
   if (option.value === value) {
@@ -22,16 +23,30 @@ export default defineEventHandler(async (event) => {
   const duplicate = await prisma.dropdownOption.findUnique({
     where: { category_value: { category: option.category, value } },
   });
-  if (duplicate) {
+  // Only a visible option blocks the rename; a deleted one with that name is cleared below.
+  if (duplicate?.active) {
     throw createError({ statusCode: 409, statusMessage: "That option already exists" });
   }
 
   const category = option.category;
+  const updateRecords = body.updateRecords === true;
   const updated = await prisma.$transaction(async (tx) => {
-    const saved = await tx.dropdownOption.update({ where: { id }, data: { value } });
-    if (body.updateRecords === true) {
-      await renameInRecords(tx, category, option.value, value);
+    if (duplicate) {
+      await tx.dropdownOption.delete({ where: { id: duplicate.id } });
     }
+    const saved = await tx.dropdownOption.update({ where: { id }, data: { value } });
+    const renamed = updateRecords
+      ? await renameInRecords(tx, category, option.value, value)
+      : { count: 0 };
+    await writeAuditLog(
+      tx,
+      session.user.id,
+      "UPDATE",
+      "DROPDOWN_OPTION",
+      id,
+      { category, value: option.value },
+      { category, value, recordsUpdated: renamed.count },
+    );
     return saved;
   });
   return { success: true, statusCode: 200, data: updated };
