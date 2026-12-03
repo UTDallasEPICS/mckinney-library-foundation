@@ -21,6 +21,13 @@
   >
     View Audit Log
   </button>
+  <button
+    :disabled="permissionLevel < 2"
+    @click="navigateTo('/settings/dropdowns')"
+    class="disabled:bg-slate-330 disabled:cursor-default bg-white border border-gray-300 text-[#2c3e50] px-4 py-2 rounded-md font-medium hover:bg-gray-50 transition shadow-sm form-button"
+  >
+    Manage Dropdowns
+  </button>
   </div>
 </div>
 

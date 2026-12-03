@@ -19,6 +19,12 @@
   >
     View Audit Log
   </button>
+  <button
+    @click="navigateTo('/settings/dropdowns')"
+    class="bg-white border border-gray-300 text-[#2c3e50] px-4 py-2 rounded-md font-medium hover:bg-gray-50 transition shadow-sm form-button"
+  >
+    Manage Dropdowns
+  </button>
   </div></div>
 
   <div class="flex-1 px-8 pt-4 pb-8">
