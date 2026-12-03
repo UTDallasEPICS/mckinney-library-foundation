@@ -1,6 +1,6 @@
 <template>
   <UForm
-    :schema="AccReqFormSchema"
+    :schema="AccountFormSchema"
     :state="form"
     class="w-full space-y-5"
     @submit="handleSubmit"
@@ -35,7 +35,7 @@
       />
     </UFormField>
 
-    <UFormField v-if="type" label="Role" name="permission">
+    <UFormField v-if="!type" label="Role" name="permission">
       <USelect
         v-model="form.permission"
         :items="permissionOptions"
@@ -54,13 +54,12 @@
       </UButton>
 
       <UButton
-        v-if="account"
         type="button"
         color="neutral"
         variant="outline"
         :disabled="isSubmitting"
         class="w-full justify-center"
-        @click="cancelFunciton?.()"
+        @click="cancelFunction?.()"
       >
         Cancel
       </UButton>
@@ -82,7 +81,7 @@ const props = defineProps<{
     email: string;
     permission: number;
   };
-  cancelFunciton?: () => void;
+  cancelFunction?: () => void;
 }>();
 
 const permissionOptions = [
@@ -101,10 +100,10 @@ const form = reactive({
   permission: String(props.account?.permission ?? 0),
 });
 
-const AccReqFormSchema = yup.object({
-  fName: yup.string().required("First name required"),
+const AccountFormSchema = yup.object({
+  fName: yup.string().required("First name is required"),
 
-  lName: yup.string().required("Last name required"),
+  lName: yup.string().required("Last name is required"),
 
   email: yup
     .string()
@@ -114,11 +113,11 @@ const AccReqFormSchema = yup.object({
   permission: yup.string().required("Role is required"),
 });
 
-type AccReqFormValues = yup.InferType<typeof AccReqFormSchema>;
+type AccountFormValues = yup.InferType<typeof AccountFormSchema>;
 
 const isSubmitting = ref(false);
 
-async function handleSubmit(event: FormSubmitEvent<AccReqFormValues>) {
+async function handleSubmit(event: FormSubmitEvent<AccountFormValues>) {
   if (isSubmitting.value) return;
 
   isSubmitting.value = true;

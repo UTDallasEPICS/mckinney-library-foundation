@@ -12,11 +12,26 @@
             <button v-if="permissionLevel > 1" :disabled="selectedRows.length === 0" @click="handleEmailClick(selectedRows)" class="disabled:cursor-default disabled:bg-slate-300 rounded-md text-sm font-medium outline-none h-9 py-2 bg-blue-600 hover:bg-blue-700 text-white px-6 form-button">
                 Email Grantors{{ selectedRows.length ? ` (${selectedRows.length})` : '' }}
             </button>
-            <button v-if="permissionLevel > 1" @click="historyFunction" class="rounded-md text-sm font-medium outline-none h-9 py-2 bg-slate-700 hover:bg-slate-800 text-white px-6">Email History</button>
+            <button v-if="permissionLevel > 1" @click="historyFunction" class="rounded-md text-sm font-medium outline-none h-9 py-2 bg-slate-700 hover:bg-slate-800 text-white px-6 form-button">Email History</button>
         </template>
         <template #actions="{ row }">
             <button v-if="permissionLevel > 0" class="rounded-md text-sm font-medium outline-none h-9 py-2 bg-blue-600 hover:bg-blue-700 text-white px-6 form-button" @click="editFunction(row.grantor, props.data.indexOf(row))">Edit</button>
-            <button v-if="permissionLevel > 0" class="rounded-md text-sm font-medium outline-none h-9 py-2 bg-red-600 hover:bg-red-700 text-white px-6 form-button" @click="deleteFunction(row.grantor, props.data.indexOf(row))">Delete</button>
+            <UTooltip
+                v-if="permissionLevel > 0"
+                text="Cannot delete a grantor with grants on record."
+                :disabled="row.grants.length === 0"
+                :delay-duration="0"
+            >
+                <span class="inline-flex">
+                    <button
+                        :disabled="row.grants.length > 0"
+                        class="disabled:cursor-default disabled:bg-slate-300 rounded-md text-sm font-medium outline-none h-9 py-2 bg-red-600 hover:bg-red-700 text-white px-6 form-button"
+                        @click="deleteFunction(row.grantor, props.data.indexOf(row))"
+                    >
+                        Delete
+                    </button>
+                </span>
+            </UTooltip>
             <button class="rounded-md text-sm font-medium outline-none h-9 py-2 bg-green-600 hover:bg-green-700 text-white px-6 form-button" @click="viewFunction(row.grantor, props.data.indexOf(row))">View</button>
         </template>
     </DataTable>

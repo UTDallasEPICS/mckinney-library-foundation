@@ -1,7 +1,7 @@
 import type { Grant } from "~~/server/utils/generated/prisma/browser";
 
 export function useGrant() {
-  const { data: rawData } = useFetch("/api/grant");
+  const { data: rawData } = useFetch("/api/grant", { key: "grants-list" });
 
   type GrantRow = {
     grant: Grant & {
@@ -61,6 +61,7 @@ export function useGrant() {
     });
     if (result.data) {
       grantsData.value.push(transformGrant(result.data));
+      await refreshNuxtData("grants-list");
     }
     return result;
   };
@@ -91,6 +92,7 @@ export function useGrant() {
       if (idx !== -1) {
         grantsData.value[idx] = transformGrant(result.data);
       }
+      await refreshNuxtData("grants-list");
     }
     return result;
   };
@@ -109,6 +111,7 @@ export function useGrant() {
       if (grant) {
         grant.grant.fileName = result.fileName;
       }
+      await refreshNuxtData("grants-list");
     }
 
     return result;
@@ -126,6 +129,7 @@ export function useGrant() {
       if (idx !== -1) {
         grantsData.value.splice(idx, 1);
       }
+      await refreshNuxtData("grants-list");
     }
     return result;
   };

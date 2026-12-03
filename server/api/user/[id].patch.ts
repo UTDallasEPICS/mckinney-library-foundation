@@ -4,7 +4,6 @@ import { requireSession } from "~~/server/utils/requireSession";
 
 export default defineEventHandler(async (event) =>{
     try{
-        const session = await requireSession(event, 2);
         const id = getRouterParam(event, 'id');
         if(!id){
             throw createError({
@@ -15,6 +14,12 @@ export default defineEventHandler(async (event) =>{
 
         const body = await readBody(event);
         const bodyKeys = Object.keys(body ?? {});
+        const session = await requireSession(event, 2);
+
+        if (session.user.id !== id) {
+            throw createError({ statusCode: 403, statusMessage: "Forbidden" })
+        }
+
         const hasUnsupportedField = bodyKeys.some(
             (key) => !["permission", "status", "name", "email"].includes(key)
         );

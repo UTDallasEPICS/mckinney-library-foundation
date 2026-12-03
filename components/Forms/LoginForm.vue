@@ -19,7 +19,7 @@
       <UButton
         type="submit"
         :loading="isSubmitting"
-        class="w-full h-12 justify-center bg-gradient-to-r from-[#4a5f7a] to-[#3d4d5c] text-white"
+        class="w-full h-12 justify-center cursor-pointer bg-gradient-to-r from-[#4a5f7a] to-[#3d4d5c] text-white"
       >
         Submit
       </UButton>
