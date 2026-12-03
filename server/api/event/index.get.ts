@@ -16,14 +16,14 @@ export default defineEventHandler(async (event) => {
 
     const events = await prisma.event.findMany({
       include: {
-        boardMember: {
+        BoardMember: {
           select: {
             name: true,
           },
         },
-        donations: {
+        Donations: {
           include: {
-            donor: true,
+            Donor: true,
           },
         },
       },

@@ -59,7 +59,7 @@ export default defineEventHandler(async (event) => {
         organization: body.organization,
       },
       include: {
-        boardMember: {
+        BoardMember: {
           select: {
             name: true,
           },

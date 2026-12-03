@@ -36,7 +36,7 @@ export default defineEventHandler(async (event) => {
                     organization: body.organization
                 },
                 include: {
-                    boardMember: true
+                    BoardMember: true
                 }
             });
 

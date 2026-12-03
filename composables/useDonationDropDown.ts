@@ -5,7 +5,7 @@ export const useDonationDropDown = (donations:{donation: Donation,boardMember: {
     const donationEvents: ComputedRef<string[]> = computed(() => {
         if (donations) {
             const uniqueEvents = new Set(
-                donations.map((row) => row.donation.event).filter((event) => event != null)
+                donations.map((row) => row.donation.Event).filter((event) => event != null)
             )
             return Array.from(uniqueEvents)
         }

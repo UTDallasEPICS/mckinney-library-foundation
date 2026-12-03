@@ -177,8 +177,8 @@ async function prepEventEmail(selected: Record<string, boolean>) {
   const selectedRows = eventsData.value.filter((row) => selected[row.event.id]);
 
   const donors = selectedRows.flatMap((row) =>
-    row.event.donations
-      .map((donation) => donation.donor)
+    row.event.Donations
+      .map((donation) => donation.Donor)
       .filter((donor) => donor?.email),
   );
 

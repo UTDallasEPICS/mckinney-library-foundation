@@ -64,14 +64,14 @@ export default defineEventHandler(async (event) => {
           lastEditDate: new Date(),
         },
         include: {
-        event: {
+        Event: {
           select: {
             eventName: true,
             eventDate: true,
           }
         },
-          donor: true,
-          boardMember:{
+          Donor: true,
+          BoardMember:{
             select:{
                 name:true
             }
@@ -88,8 +88,8 @@ export default defineEventHandler(async (event) => {
         createdDonation.id,
         {},
         {
-          donor: donorRecord?.name ?? donorName,
-          event: matchedEvent?.eventName ?? null,
+          Donor: donorRecord?.name ?? donorName,
+          Event: matchedEvent?.eventName ?? null,
           method: createdDonation.method,
           monetaryAmount: createdDonation.monetaryAmount,
           nonMonetaryAmount: createdDonation.nonMonetaryAmount,
