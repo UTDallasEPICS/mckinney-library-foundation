@@ -16,7 +16,6 @@ export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
   devtools: { enabled: true },
   modules: [
-    '@vee-validate/nuxt',
     'nuxt-nodemailer',
     'nuxt-lucide-icons',
     '@nuxt/ui'
@@ -27,14 +26,4 @@ export default defineNuxtConfig({
     storageKey: 'mplf-color-mode',
   },
   css: ['~/assets/css/main.css'],
-  veeValidate: {
-    autoImports: true,
-    componentNames: {
-      Form: 'VeeForm',
-      Field: 'VeeField',
-      FieldArray: 'VeeFieldArray',
-      ErrorMessage: 'VeeErrorMessage',
-    },
-  },
-
 })
