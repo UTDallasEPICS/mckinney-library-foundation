@@ -53,8 +53,9 @@ export default defineEventHandler(async (event) => {
                     grantor: true,
                 }
             });
-            await registerDropdownValue(tx, "grantPurpose", body.purpose);
-            await registerDropdownValue(tx, "grantMethod", body.method);
+            if (body.purpose !== previousGrant.purpose) await registerDropdownValue(tx, "grantPurpose", body.purpose);
+            if (body.method !== previousGrant.method) await registerDropdownValue(tx, "grantMethod", body.method);
+
 
             const snapshotDate = (date: Date | null) => date?.toISOString() ?? null;
             await writeAuditLog(

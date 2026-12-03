@@ -88,8 +88,7 @@ export default defineEventHandler (async (event)=>{
                 }
                 },
             });
-            await registerDropdownValue(tx, "donationMethod", body.method);
-
+            if (body.method !== previousDonation.method) await registerDropdownValue(tx, "donationMethod", body.method);
             await writeAuditLog(
                 tx,
                 session.user.id,
