@@ -1,4 +1,5 @@
 import type { Donation, Donor } from "~~/server/utils/generated/prisma/browser";
+import { useDropdownOptions } from "./useDropdownOptions";
 
 export const useDonationDropDown = (donations:{donation: Donation,boardMember: {name: string;} | null;donor: {name: string | null;} | null;}[]) => {
     const donationEvents: ComputedRef<string[]> = computed(() => {
@@ -19,9 +20,10 @@ export const useDonationDropDown = (donations:{donation: Donation,boardMember: {
         }
         return []
     }) 
+    const managedMethods = useDropdownOptions('donationMethod').values
     return {
         donationEvents,
-        donationMethods
+        donationMethods: computed(() => managedMethods.value.length > 0 ? managedMethods.value : donationMethods.value)
     }
 }
 

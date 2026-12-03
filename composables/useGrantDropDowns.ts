@@ -1,4 +1,5 @@
 import type { Grant, Grantor } from "~~/server/utils/generated/prisma/browser";
+import { useDropdownOptions } from "./useDropdownOptions";
 
 export const useGrantsDropDown = (grants:{grant:Grant, boardMember:{name:string}| null, grantor: {name: string} | null}[]) => {
     const grantPurposes: ComputedRef<string[]> = computed(() => {
@@ -19,9 +20,13 @@ export const useGrantsDropDown = (grants:{grant:Grant, boardMember:{name:string}
         }
         return []
     }) 
+
+    const managedPurposes = useDropdownOptions('grantPurpose').values
+    const managedMethods = useDropdownOptions('grantMethod').values
     return {
-        grantPurposes,
-        grantMethods
+        grantPurposes: computed(() => managedPurposes.value.length > 0 ? managedPurposes.value : grantPurposes.value),
+        grantMethods: computed(() => managedMethods.value.length > 0 ? managedMethods.value : grantMethods.value)
+
     }
 }
 
