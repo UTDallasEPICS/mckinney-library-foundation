@@ -1,112 +1,46 @@
 <template>
-  <div class="container mx-auto px-6 py-12 max-w-full">
-    <div class="mb-8 text-center w-full">
-      <h1 class="text-[#2d3e4d] mb-2 text-xl">MPLF Donor Dashboard</h1>
-      <p class="text-gray-600 text-lg">Manage your donations, grants, and system settings</p>
-    </div>
-
-    <!-- the actual cards on the dashboard -->
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-      <DashboardCard
-        :icon="DonationCardProps.icon"
-        :title="DonationCardProps.title"
-        :description="DonationCardProps.description"
-        :buttons="DonationCardProps.buttons"
-        :permission-level="user.permissionLevel"
-        @button-click="handleDashboardButtonClick"
-      />
-      <DashboardCard
-        :icon="EventCardProps.icon"
-        :title="EventCardProps.title"
-        :description="EventCardProps.description"
-        :buttons="EventCardProps.buttons"
-        :permission-level="user.permissionLevel"
-        @button-click="handleDashboardButtonClick"
-      />
-      <DashboardCard
-        :icon="GrantCardProps.icon"
-        :title="GrantCardProps.title"
-        :description="GrantCardProps.description"
-        :buttons="GrantCardProps.buttons"
-        :permission-level="user.permissionLevel"
-        @button-click="handleDashboardButtonClick"
-      />
-      <div class="lg:col-start-2">
-        <DashboardCard
-          :icon="SettingsCardProps.icon"
-          :title="SettingsCardProps.title"
-          :description="SettingsCardProps.description"
-          :buttons="SettingsCardProps.buttons"
-          :permission-level="user.permissionLevel"
-          @button-click="handleDashboardButtonClick"
+  <div class="container mx-auto px-6 py-0 max-w-full">
+    <!-- dashboard's sidebar -->
+    <div class="sidebar px-0 padding-5px">
+      <CardButton
+          v-for="button in sidebarButtons"
+          :name="button.name"
+          :link="button.link"
+          :icon="button.icon"
+          @click="navigateTo(button.link)"
         />
-      </div>
     </div>
 
-    <!-- the totals at the bottom -->
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+    <!-- date range filters for the overviews -->
+    <div class="filters grid md:grid-cols-5 gap-4 mb-4">
+      <div></div><div></div>
+      <DateRangeFilter v-model="donationDateRange" label="Donations date range" placeholder="All time" />
+      <DateRangeFilter v-model="grantDateRange" label="Grants date range" placeholder="All time" />
+    </div>
+
+    <!-- the overview widgets -->
+    <div class="widgets grid md:grid-cols-1 gap-6 mb-8">
       <DashboardStat
         title="Total Donations"
         :value="totalDonations"
-        description="All time total amount"
+        :description="donationsDescription"
       />
       <DashboardStat
         title="Total Grants"
         :value="totalGrants"
-        description="All grants added"
-      />
-      <DashboardStat
-        title="Total Donors"
-        :value="totalDonors.length.toLocaleString()"
-        description="Unique donors count"
+        :description="grantsDescription"
       />
     </div>
-
-    <!-- overlay forms to add stuff -->
-    <div v-if="showDonationForm" class="fixed top-0 left-0 w-full h-full flex justify-center items-center z-20 bg-black/50">
-      <DonationForm
-        :submit-donation="createDonation"
-        :cancel-submisison="cancelDonation"
-        :view-only="false"
-        :donors="donorTableData"
-        :events="eventNames"
-        :event-date-lookup="eventDateLookup"
-        :methods="donationMethods"
-        @request-create-event="openEventFormFromDonation"
-      />
-    </div>
-
-    <div v-if="showEventForm" class="fixed top-0 left-0 w-full h-full flex justify-center items-center z-20 bg-black/50">
-      <EventForm 
-        :submit-event="createEvent"  
-        :cancel-submisison="cancelEvent"
-        :view-only="false" 
-      />
-    </div>
-
-    <div v-if="showGrantForm" class="fixed top-0 left-0 w-full h-full flex justify-center items-center z-20 bg-black/50">
-      <GrantForm
-            :submit-grant="createGrant"
-            :cancel-submisison="cancelGrant"
-            :view-only="false"
-            :purposes="grantPurposes"
-            :grantors="grantorTableData"
-            :methods="grantMethods"
-        />
-    </div>
-
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, type Ref } from 'vue'
-import DashboardCard from '~/components/Cards/DashboardCard/DashboardCard.vue'
+import CardButton from '~/components/Cards/DashboardCard/CardButton.vue'
 import DashboardStat from '~/components/Banners/DashboardBanner.vue'
-import DonationForm from '~/components/Forms/DonationForm.vue'
-import GrantForm from '~/components/Forms/GrantForm.vue'
-import EventForm from '~/components/Forms/EventForm.vue'
-import { useDonationDropDown } from '~/composables/useDonationDropDown'
-import { useGrantsDropDown } from '~/composables/useGrantDropDowns'
+import DateRangeFilter, { type DateRangeValue } from '~/components/Forms/DateRangeFilter.vue'
+import { useDonationDropDown, useDonorDropDown } from '~/composables/useDonationDropDown'
+import { useGrantsDropDown, useGrantorDropDown } from '~/composables/useGrantDropDowns'
 import { useEventDropDown } from '~/composables/useEventDropDown'
 import { useAuth } from '~/composables/useAuth'
 import { useDonation } from '~/composables/useDonation'
@@ -117,16 +51,15 @@ import { useGrantor } from '~/composables/useGrantor'
 import { navigateTo } from '#app'
 import type { Donation, Donor, Grant, Grantor } from '~~/server/utils/generated/prisma/browser'
 
-const { session, getSession } = useAuth()
-session.value = await getSession()
+const { data: session } = await useAuth();
 if (!session.value?.user) {
   await navigateTo("/")
 }
 
 const { donationsData, postDonation } = useDonation();
-const { donors } = useDonor();
+const { donors, putDonor } = useDonor();
 const { grantsData, postGrant } = useGrant();
-const { grantors } = useGrantor();
+const { grantors, postGrantor } = useGrantor();
 const { eventsData, postEvent } = useEvent();
 const toasts = useToast();
 
@@ -144,11 +77,11 @@ const grantorTableData = computed(() =>
     }))
 );
 
-
-const totalDonors = donors.value
-
 const { eventNames } = useEventDropDown(eventsData)
 const { donationMethods } = useDonationDropDown(donationsData.value)
+const { donorOrganizations } = useDonorDropDown(() => donors.value)
+const { grantPurposes, grantMethods } = useGrantsDropDown(grantsData.value)
+const { grantorOrganizations } = useGrantorDropDown(() => grantors.value);
 const eventDateLookup = computed<Record<string, string>>(() => {
   const lookup: Record<string, string> = {}
   eventsData.value.forEach((row) => {
@@ -159,145 +92,86 @@ const eventDateLookup = computed<Record<string, string>>(() => {
   return lookup
 })
 
-const { grantPurposes, grantMethods } = useGrantsDropDown(grantsData.value)
-
 const user:Ref<{id:string, permissionLevel:number}> = ref({id:"",permissionLevel:0});
 if (session.value?.user) {
   user.value.id = session.value.user.id
   user.value.permissionLevel = session.value.user.permission
 }
 
-// default: no forms shown
-const showDonationForm = ref(false)
-const showGrantForm = ref(false)
-const showEventForm = ref(false)
+const sidebarButtons = [
+    { name:"Donations", link:"/donations", icon: "/icons/dollar-sign.svg", accessLevel:0 },
+    { name:"Donors", link:"/donations/donors", icon: "/icons/people.svg", accessLevel:0 },
+    { name:"Grants", link:"/grants", icon: "/icons/dollar-sign.svg", accessLevel:0 },
+    { name:"Grantors", link:"/grants/grantors", icon: "/icons/people.svg", accessLevel:0 },
+    { name:"Events", link:"/events", icon: "/icons/calendar.svg", accessLevel:1 },
+    { name:"Accounts", link:"/settings/accounts", icon: "/icons/settings.svg", accessLevel:2 },
+    { name:"Dropdowns", link:"/settings/dropdowns", icon: "/icons/eye.svg", accessLevel:2 }
+]
 
-// handling clicks
-const handleDashboardButtonClick = (button: any) => {
-  if (button.name === 'Add Donations') {
-    showDonationForm.value = true
-    return
-  }
-  if (button.name === 'Add Grants') {
-    showGrantForm.value = true
-    return
-  }
-  if (button.name === 'Add Events') {
-    showEventForm.value = true
-    return
-  }
-  if (button.link) {
-    navigateTo(button.link)
-  }
+// date range filters for the totals below
+const donationDateRange = ref<DateRangeValue>(null)
+const grantDateRange = ref<DateRangeValue>(null)
+
+function isWithinRange(date: Date | null | undefined, range: DateRangeValue): boolean {
+  if (!range?.start || !range?.end) return true
+  if (!date) return false
+  // received dates are stored as UTC midnight, so compare calendar days rather than local timestamps
+  const day = date.toISOString().slice(0, 10)
+  return day >= range.start.toString() && day <= range.end.toString()
 }
 
-const DonationCardProps = {
-  icon: "/icons/dollar-sign.svg",
-  title: "Donations",
-  description: "Manage donation records, track contributions, and view donor information.",
-  buttons: [
-    { name:"View Donations", link:"/donations", icon: "/icons/eye.svg", accessLevel:0 },
-    { name:"Add Donations", icon:"/icons/plus.svg", accessLevel:1 },
-    { name:"View Donors", link:"/donations/donors", icon: "/icons/people.svg", accessLevel:0 }
-  ]
+const filteredDonations = computed(() =>
+  donationsData.value.filter((row) => isWithinRange(row.donation.receivedDate, donationDateRange.value))
+)
+
+const filteredGrants = computed(() =>
+  grantsData.value.filter((row) => isWithinRange(row.grant.receivedDate, grantDateRange.value))
+)
+
+function filteredDonors() {
+  let filtered: String[] = [];
+  filteredDonations.value.forEach((donation) => { if (!filtered.includes(donation.donor.id)) filtered.push(donation.donor.id) })
+  return filtered;
 }
 
-const GrantCardProps = {
-  icon:"/icons/file-text.svg",
-  title:"Grants",
-  description:"Track garant applications, manage awards, and monitor grant progress.",
-  buttons: [
-    { name:"View Grants", link:"/grants", icon: "/icons/eye.svg", accessLevel:0 },
-    { name:"Add Grants", icon: "/icons/plus.svg", accessLevel:1 },
-    { name:"View Grantors", link:"/grants/grantors", icon: "/icons/people.svg", accessLevel:0 }
-  ]
+function filteredGrantors() {
+  let filtered: String[] = [];
+  filteredGrants.value.forEach((grant) => { if (!filtered.includes(grant.grantor.id)) filtered.push(grant.grantor.id) })
+  return filtered;
 }
 
-const EventCardProps = {
-    icon:"/icons/book.svg",
-    title:"Events",
-    description:"Manage hosted events and group donors per attendees.",
-    buttons: [
-    { name:"Add Events", icon: "/icons/plus.svg", accessLevel:1 },
-    { name:"View Events", link:"/events", icon: "/icons/eye.svg", accessLevel:1 },
-  ]
-}
-
-const SettingsCardProps = {
-  icon:"/icons/settings.svg",
-  title:"Settings",
-  description:"Configure system settings, manage user accounts, and control access.",
-  buttons: [
-    { name:"Add Accounts", link:"/settings", icon:"/icons/plus.svg", accessLevel:3 },
-    { name:"View Roles", link:"/settings/roles", icon:"/icons/eye.svg", accessLevel: 1},
-    { name:"View Accounts", link:"/settings/accounts", icon: "/icons/people.svg", accessLevel:2 }
-  ]
-}
-
-// handling hitting submit on the forms
-async function createDonation(values:Record<string,any>){
-    const result = await postDonation(values,user.value)
-    if(result.success){
-      toasts.add({
-        title: "Donation created!"
-      });
-    }
-    showDonationForm.value = false;
-}
-
-async function createGrant(values:Record<string,any>){
-    const result = await postGrant(values,user.value)
-    if(result.success){
-      toasts.add({
-        title: "Grant created!"
-      });
-    }
-    showGrantForm.value = false;
-}
-
-async function createEvent(values:Record<string,any>){
-    const result = await postEvent(values, user.value)
-    if(result.success){
-      alert("event created")
-      showEventForm.value = false;
-    } else if ((result as any).error?.code === 'EVENT_ALREADY_EXISTS' || (result as any).message === 'The event already exists') {
-      alert('The event already exists')
-    }
-}
-
-// when clicking "create event" from donation form, opens event form
-function openEventFormFromDonation(){
-    showEventForm.value = true;
-}
-
-// handling clicking cancel on forms to close them 
-function cancelDonation(){
-    showDonationForm.value = false;
-}
-
-function cancelEvent(){
-  showEventForm.value = false;
-}
-
-function cancelGrant(){
-  showGrantForm.value = false;
-}
-
-const donationsArray = donationsData?.value || [];
-
-const totalDonations = new Intl.NumberFormat("en-US", {
+const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   maximumFractionDigits: 0
-}).format(
-  donationsArray.reduce((sum, row) => {
+});
+
+const totalDonations = computed(() => currencyFormatter.format(
+  filteredDonations.value.reduce((sum, row) => {
     const amount = parseFloat(row.donation.monetaryAmount || "0");
     return sum + (isNaN(amount) ? 0 : amount);
   }, 0)
-);
+));
 
-const totalGrants = grantsData.value.length.toLocaleString();
+const totalGrants = computed(() => currencyFormatter.format(
+  filteredGrants.value.reduce((sum, row) => {
+    const amount = parseFloat(row.grant.monetaryAmount || "0");
+    return sum + (isNaN(amount) ? 0 : amount);
+  }, 0)
+));
 
+function countDescription(itemCount: number, sourceCount: number, item: string, source: string, range: DateRangeValue) {
+  const scope = range?.start && range?.end ? 'in selected range' : 'all time'
+  return `${itemCount.toLocaleString()} ${itemCount === 1 ? item : item + 's'}, ${sourceCount.toLocaleString()} ${sourceCount === 1 ? source : source + 's'};  ${scope}`
+}
+
+const donationsDescription = computed(() =>
+  countDescription(filteredDonations.value.length, filteredDonors().length, 'donation', 'donor', donationDateRange.value)
+)
+
+const grantsDescription = computed(() =>
+  countDescription(filteredGrants.value.length, filteredGrantors().length, 'grant', 'grantor', grantDateRange.value)
+)
 
 
 </script>

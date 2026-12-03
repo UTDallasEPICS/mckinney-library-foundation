@@ -1,287 +1,503 @@
 <template>
-    <div class="bg-[#e5e9ec] rounded-md p-6 flex justify-center items-start">
-        <VeeForm :initial-values="initValues" :validation-schema="schema" class= "w-full sm:w-[700px] max-h-[80vh] overflow-y-auto" @submit="submitDonationForm">
-            <div class = "px-6 pt-6 pb-5">
-              <h1 class = "form-title"> Donation Information</h1>
-            </div>
-            <VeeField hidden name="id"></VeeField>
-            <VeeField  hidden name="index"></VeeField> 
-            <div class="grid grid-cols-2 gap-6 px-6 mb-4">
-                <div>
-                    <h2 class="form-field-label mb-2">Donor <span class = "text-red-500">*</span></h2>
-                    <VeeField autocomplete="off" v-slot="{field}" :disabled="viewOnly" name="donorName" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
-                        <input :disabled="viewOnly" autocomplete="off" v-bind="field" list="donor-list" class="w-full px-3 py-2 bg-white border border-gray-300 rounded text-[#2d3e4d] focus:outline-none focus:ring-2 focus:ring-[#5a6a77] cursor-pointer">
-                            <datalist id="donor-list">
-                                <option></option>
-                                <option v-if="donors.length > 0" v-for="donor in donors" :value="donor.donor.name"></option>
-                            </datalist>
-                        </input>
-                    </VeeField> 
-                    <VeeErrorMessage class="text-red-500 text-sm"  name="donorName" /> 
-                </div>
+  <div
+    class="w-[90vw] sm:w-[80vw] lg:w-[700px] max-h-[90vh] overflow-y-auto rounded-lg bg-[#e5e9ec] p-4 sm:p-6"
+  >
+    <h1 class="form-title mb-6">Donation Information</h1>
 
-                <div>
-                    <h2 class="form-field-label mb-2">Event Name</h2>   
-                    <VeeField autocomplete="off" :disabled="viewOnly" v-slot="{field}" name="event" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
-                    <div class="relative">
-                        <input
-                            ref="eventInputEl"
-                            :disabled="viewOnly"
-                            autocomplete="off"
-                            v-bind="field"
-                            placeholder="Type an event name"
-                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded text-[#2d3e4d] focus:outline-none focus:ring-2 focus:ring-[#5a6a77] cursor-pointer"
-                            @input="handleEventInput(($event.target as HTMLInputElement).value)"
-                            @focus="isEventDropdownOpen = true"
-                            @blur="closeEventDropdown()"
-                        >
-                        </input>
+    <UForm
+      :schema="schema"
+      :state="form"
+      class="w-full space-y-5"
+      @submit="handleSubmit"
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <UFormField label="Donor" name="donorName" required>
+          <div class="relative">
+            <UInput
+              v-model="form.donorName"
+              :disabled="viewOnly"
+              placeholder="Type a donor's name"
+              autocomplete="off"
+              class="w-full"
+              @focus="isDonorDropdownOpen = true"
+              @blur="closeDonorDropdown"
+            />
 
-                        <div
-                            v-if="showEventDropdown"
-                            class="absolute left-0 right-0 mt-1 z-10 bg-white border border-gray-300 rounded shadow-sm max-h-40 overflow-y-auto"
-                        >
-                            <button
-                                v-for="eventName in filteredEventOptions"
-                                :key="eventName"
-                                type="button"
-                                class="block w-full text-left px-3 py-2 text-[#2d3e4d] hover:bg-gray-100"
-                                @mousedown.prevent="selectExistingEvent(eventName)"
-                            >
-                                {{ eventName }}
-                            </button>
+            <div
+              v-if="showDonorDropdown"
+              class="absolute left-0 right-0 mt-1 z-30 max-h-40 overflow-y-auto rounded border border-gray-300 bg-white shadow-sm"
+            >
+              <button
+                v-for="donor in filteredDonorOptions"
+                :key="donor.donor.id"
+                type="button"
+                class="block w-full px-3 py-2 text-left text-[#2d3e4d] hover:bg-gray-100"
+                @mousedown.prevent="selectExistingDonor(donor.donor.name)"
+              >
+                {{ getDonorExtras(donor.donor) }}
+              </button>
 
-                            <button
-                                v-if="showCreateEventOption"
-                                type="button"
-                                class="block w-full text-left px-3 py-2 text-[#2d3e4d] hover:bg-gray-100 border-t border-gray-200"
-                                @mousedown.prevent="requestCreateEvent()"
-                            >
-                                Create Event
-                            </button>
-                        </div>
-                    </div>
-                    </VeeField> 
-                    <VeeErrorMessage class="text-red-500 text-sm"  name="event" />
-                </div>
+              <button
+                v-if="showCreateDonorOption"
+                type="button"
+                class="block w-full border-t border-gray-200 px-3 py-2 text-left text-[#2d3e4d] hover:bg-gray-100"
+                @mousedown.prevent="requestCreateDonor"
+              >
+                Create Donor
+              </button>
             </div>
-            <div class="grid grid-cols-2 gap-6 px-6 mb-4">
-                <div>
-                    <h2 class="form-field-label mb-2">Monetary Amount</h2>
-                    <VeeField autocomplete="off" :disabled="viewOnly" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]" name="monetaryAmount"/>
-                    <VeeErrorMessage class="text-red-500 text-sm"  name="monetaryAmount" />
-                </div>
-                <div>
-                    <h2 class="form-field-label mb-2">Non-Monetary Amount</h2>
-                    <VeeField autocomplete="off" :disabled="viewOnly" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]" name="nonMonetaryAmount"/>
-                    <VeeErrorMessage class="text-red-500 text-sm"  name="nonMonetaryAmount" />
-                </div>
+          </div>
+        </UFormField>
+
+        <UFormField label="Event Name" name="event">
+          <div class="relative">
+            <UInput
+              v-model="form.event"
+              :disabled="viewOnly"
+              placeholder="Type an event name"
+              autocomplete="off"
+              class="w-full"
+              @update:model-value="handleEventInput"
+              @focus="isEventDropdownOpen = true"
+              @blur="closeEventDropdown"
+            />
+
+            <div
+              v-if="showEventDropdown"
+              class="absolute left-0 right-0 mt-1 z-30 max-h-40 overflow-y-auto rounded border border-gray-300 bg-white shadow-sm"
+            >
+              <button
+                v-for="eventName in filteredEventOptions"
+                :key="eventName"
+                type="button"
+                class="block w-full px-3 py-2 text-left text-[#2d3e4d] hover:bg-gray-100"
+                @mousedown.prevent="selectExistingEvent(eventName)"
+              >
+                {{ eventName }}
+              </button>
+
+              <button
+                v-if="showCreateEventOption"
+                type="button"
+                class="block w-full border-t border-gray-200 px-3 py-2 text-left text-[#2d3e4d] hover:bg-gray-100"
+                @mousedown.prevent="requestCreateEvent"
+              >
+                Create Event
+              </button>
             </div>
-            <div class="grid grid-cols-3 gap-6 px-6 mb-4">
-                <div>
-                    <h2 class="form-field-label mb-2">Method <span class = "text-red-500">*</span></h2>
-                    <VeeField v-slot="{field}" autocomplete="off" :disabled="viewOnly"name="method" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
-                        <input :disabled="viewOnly" autocomplete="off" v-bind="field" list="method-list" class="w-full px-3 py-2 bg-white border border-gray-300 rounded text-[#2d3e4d] focus:outline-none focus:ring-2 focus:ring-[#5a6a77] cursor-pointer">
-                            <datalist id="method-list">
-                                <option></option>
-                                <option v-if="methods.length > 0" v-for="method in methods" :value="method"></option>
-                            </datalist>
-                        </input>
-                    </VeeField>
-                    <VeeErrorMessage class="text-red-500 text-sm"  name="method" />
-                </div>
-                <div>
-                    <h2 class="form-field-label mb-2">Status<span class = "text-red-500">*</span></h2>
-                    <VeeField autocomplete="off" :disabled="viewOnly" v-slot="{field}" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]" name="status">
-                        <select :disabled="viewOnly" v-bind="field" class="w-full px-3 py-2 bg-white border border-gray-300 rounded text-[#2d3e4d] focus:outline-none focus:ring-2 focus:ring-[#5a6a77] cursor-pointer">
-                            <option :disabled="viewOnly" value = 0> Pending </option>
-                            <option :disabled="viewOnly" value = 1> Received </option>
-                        </select>
-                    </VeeField>
-                    <VeeErrorMessage class="text-red-500 text-sm"  name="status" />
-                </div>
-                <div>
-                    <h2 class="form-field-label mb-2">Received Date<span class = "text-red-500">*</span></h2>
-                    <VeeField v-slot="{field}" autocomplete="off" :disabled="viewOnly" class="form-input focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]" name="receivedDate">
-                        <input ref="receivedDateInputEl" id="reqDate"  autocomplete="off" :disabled="viewOnly" v-bind="field" type="date" class="w-full px-3 py-2 bg-white border border-gray-300 rounded text-[#2d3e4d] focus:outline-none focus:ring-2 focus:ring-[#5a6a77] cursor-pointer"></input>
-                    </VeeField>
-                    <VeeErrorMessage class="text-red-500 text-sm" name="receivedDate" />
-                </div>
-            </div>
-            <div class="px-6 mb-6">
-                <h2 class="form-field-label mb-2">Notes</h2>
-                <VeeField autocomplete="off" :disabled="viewOnly" v-slot="{field}" name="notes">
-                    <textarea v-bind="field" :disabled="viewOnly" class="form-field focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"></textarea>
-                </VeeField>
-            </div>
-            <div class="px-6 mb-5">
-                <h2 class="form-field-label mb-2">Reason</h2>
-                <VeeField autocomplete="off" :disabled="viewOnly" v-slot="{field}" name="reason">
-                    <textarea v-bind="field" :disabled="viewOnly" class="form-field focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"></textarea>
-                </VeeField>
-            </div>
-            <div class="flex justify-center gap-4 pb-6">
-                <button class="form-button bg-gray-600 hover:bg-gray-700" @click="cancelSubmisison">Cancel</button>
-                <button v-if="!viewOnly" class ="form-button bg-blue-600 hover:bg-blue-700">Submit </button>
-            </div>           
-        </VeeForm>
-    </div>
+          </div>
+        </UFormField>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <UFormField label="Monetary Amount" name="monetaryAmount">
+          <UInput
+            v-model="form.monetaryAmount"
+            type="number"
+            min="0"
+            step="0.01"
+            :disabled="viewOnly"
+            class="w-full"
+          />
+        </UFormField>
+
+        <UFormField label="Non-Monetary Amount" name="nonMonetaryAmount">
+          <UInput
+            v-model="form.nonMonetaryAmount"
+            :disabled="viewOnly"
+            class="w-full"
+          />
+        </UFormField>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <UFormField label="Method" name="method" required>
+          <UInput
+            v-model="form.method"
+            list="donation-method-list"
+            :disabled="viewOnly"
+            class="w-full"
+          />
+
+          <datalist id="donation-method-list">
+            <option v-for="method in methods" :key="method" :value="method" />
+          </datalist>
+        </UFormField>
+
+        <UFormField label="Status" name="status" required>
+          <USelect
+            v-model="form.status"
+            :items="statusOptions"
+            value-key="value"
+            :disabled="viewOnly"
+            class="w-full"
+          />
+        </UFormField>
+
+        <UFormField
+          label="Received Date"
+          name="receivedDate"
+          :required="form.status === '1'"
+        >
+          <UInput
+            v-model="form.receivedDate"
+            type="date"
+            :disabled="viewOnly"
+            class="w-full"
+          />
+        </UFormField>
+      </div>
+
+      <UFormField label="Donation Frequency" name="frequency">
+        <USelect
+          v-model="form.frequency"
+          :items="frequencyOptions"
+          value-key="value"
+          :disabled="viewOnly"
+          class="w-full"
+        />
+      </UFormField>
+
+      <UFormField label="Notes" name="notes">
+        <UTextarea
+          v-model="form.notes"
+          :disabled="viewOnly"
+          :rows="4"
+          class="w-full"
+        />
+      </UFormField>
+
+      <UFormField label="Reason" name="reason">
+        <UTextarea
+          v-model="form.reason"
+          :disabled="viewOnly"
+          :rows="4"
+          class="w-full"
+        />
+      </UFormField>
+
+      <div class="flex flex-col-reverse sm:flex-row justify-center gap-3 pt-4">
+        <UButton
+          type="button"
+          color="neutral"
+          variant="outline"
+          :disabled="isSubmitting"
+          class="justify-center"
+          @click="cancelSubmisison"
+        >
+          {{ viewOnly ? "Close" : "Cancel" }}
+        </UButton>
+
+        <UButton
+          v-if="!viewOnly"
+          type="submit"
+          :loading="isSubmitting"
+          class="justify-center"
+        >
+          Submit
+        </UButton>
+      </div>
+    </UForm>
+  </div>
 </template>
 
 <script setup lang="ts">
-import type { Donation, Donor } from '~~/server/utils/generated/prisma/browser';
-import * as yup from 'yup';
+import type { Donation, Donor } from "~~/server/utils/generated/prisma/browser";
+import type { FormSubmitEvent } from "@nuxt/ui";
+import * as yup from "yup";
 
 const props = defineProps<{
-    cancelSubmisison:() => void,
-    submitDonation: (values: Record<string,any>) => Promise<void>         
-    viewOnly: boolean
-    index?:number,
-    events: string[],
-    eventDateLookup?: Record<string, string>,
-    methods: string[],
-    donors:{donor:Donor, donations:Donation[]}[]
-    data?:{donation:Donation,boardMember:{name:string}| null, donor: {name: string | null} | null}
+  cancelSubmisison: () => void;
+  submitDonation: (values: Record<string, any>) => Promise<void>;
+  viewOnly: boolean;
+  index?: number;
+  events: string[];
+  eventDateLookup?: Record<string, string>;
+  methods: string[];
+  donors: { donor: Donor; donations: Donation[] }[];
+  data?: {
+    donation: Donation;
+    boardMember: { name: string } | null;
+    donor: { name: string | null } | null;
+  };
 }>();
 
 const emit = defineEmits<{
-    (e: 'request-create-event'): void
+  (e: "request-create-event"): void;
+  (e: "request-create-donor"): void;
 }>();
 
-const eventInputEl = ref<HTMLInputElement | null>(null);
-const receivedDateInputEl = ref<HTMLInputElement | null>(null);
-const currentEventInput = ref('');
+const toasts = useToast();
+
+const statusOptions = [
+  { label: "Pending", value: "0" },
+  { label: "Received", value: "1" },
+];
+
+const frequencyOptions = [
+  { label: "One Time", value: "ONE_TIME" },
+  { label: "Monthly", value: "MONTHLY" },
+  { label: "Annually", value: "ANNUALLY" },
+];
+
+const form = reactive({
+  id: props.data?.donation.id ?? "",
+  index: props.index,
+  donorName: props.data?.donor?.name ?? "",
+  event: props.data?.donation.event?.eventName ?? "",
+  monetaryAmount:
+    props.data?.donation.monetaryAmount != null
+      ? String(props.data.donation.monetaryAmount)
+      : "",
+  nonMonetaryAmount: props.data?.donation.nonMonetaryAmount ?? "",
+  method: props.data?.donation.method ?? "",
+  status: String(props.data?.donation.status ?? 0),
+  frequency: props.data?.donation.frequency ?? "ONE_TIME",
+  notes: props.data?.donation.notes ?? "",
+  reason: props.data?.donation.reason ?? "",
+  receivedDate: props.data?.donation.receivedDate
+    ? (new Date(props.data.donation.receivedDate).toISOString().split("T")[0] ??
+      "")
+    : "",
+});
+
+// Donor dropdown
+const isDonorDropdownOpen = ref(false);
+
+const filteredDonorOptions = computed(() => {
+  const normalized = form.donorName.trim().toLowerCase();
+
+  if (!normalized) return props.donors;
+
+  return props.donors.filter((donor) =>
+    donor.donor.name.toLowerCase().includes(normalized),
+  );
+});
+
+const showCreateDonorOption = computed(() => {
+  const normalized = form.donorName.trim().toLowerCase();
+
+  if (props.viewOnly || !normalized) return false;
+
+  return !props.donors.some(
+    (donor) => donor.donor.name.trim().toLowerCase() === normalized,
+  );
+});
+
+const showDonorDropdown = computed(
+  () =>
+    !props.viewOnly &&
+    isDonorDropdownOpen.value &&
+    form.donorName.trim().length > 0,
+);
+
+function selectExistingDonor(name: string) {
+  form.donorName = name;
+  isDonorDropdownOpen.value = false;
+}
+
+function requestCreateDonor() {
+  form.donorName = "";
+  isDonorDropdownOpen.value = false;
+  emit("request-create-donor");
+}
+
+function closeDonorDropdown() {
+  setTimeout(() => {
+    isDonorDropdownOpen.value = false;
+  }, 100);
+}
+
+function getDonorExtras(donor: Donor) {
+  let hasMultiple = false;
+  filteredDonorOptions.value.forEach((entry) => {
+    if (entry.donor.name === donor.name && entry.donor.id !== donor.id) {
+      hasMultiple = true;
+      return;
+    }
+  });
+  if (hasMultiple) {
+    let extra = donor?.organization || donor?.phone || donor?.email || donor?.webLink || donor?.address;
+    if (donor.preferredCommunication == "1") { // prefers email
+      extra = donor?.organization || donor?.email || donor?.phone || donor?.webLink || donor?.address;
+    }
+    if (extra) {
+      return donor.name + " (" + extra + ")";
+    }
+  }
+  return donor.name;
+}
+
+// Event dropdown
 const isEventDropdownOpen = ref(false);
 
 const filteredEventOptions = computed(() => {
-    const normalized = currentEventInput.value.trim().toLowerCase();
-    if (!normalized) {
-        return props.events;
-    }
-    return props.events.filter((event) => event.toLowerCase().includes(normalized));
+  const normalized = form.event.trim().toLowerCase();
+
+  if (!normalized) return props.events;
+
+  return props.events.filter((event) =>
+    event.toLowerCase().includes(normalized),
+  );
 });
 
 const showCreateEventOption = computed(() => {
-    const normalized = currentEventInput.value.trim().toLowerCase();
-    if (props.viewOnly || normalized.length === 0) {
-        return false;
-    }
-    const eventExists = props.events.some((event) => event.trim().toLowerCase() === normalized);
-    return !eventExists;
+  const normalized = form.event.trim().toLowerCase();
+
+  if (props.viewOnly || !normalized) return false;
+
+  return !props.events.some(
+    (event) => event.trim().toLowerCase() === normalized,
+  );
 });
 
-const showEventDropdown = computed(() => {
-    return !props.viewOnly && isEventDropdownOpen.value && currentEventInput.value.trim().length > 0;
-});
-
-function handleEventInput(value: string) {
-    currentEventInput.value = value;
-    isEventDropdownOpen.value = true;
-
-    const matchedEventName = getMatchingEventName(value);
-    if (matchedEventName) {
-        setReceivedDateFromEvent(matchedEventName);
-    }
-}
-
-function requestCreateEvent() {
-    if (eventInputEl.value) {
-        eventInputEl.value.value = '';
-        eventInputEl.value.dispatchEvent(new Event('input', { bubbles: true }));
-        eventInputEl.value.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    currentEventInput.value = '';
-    isEventDropdownOpen.value = false;
-    emit('request-create-event');
-}
-
-function selectExistingEvent(eventName: string) {
-    if (!eventInputEl.value) {
-        return;
-    }
-    eventInputEl.value.value = eventName;
-    currentEventInput.value = eventName;
-    eventInputEl.value.dispatchEvent(new Event('input', { bubbles: true }));
-    eventInputEl.value.dispatchEvent(new Event('change', { bubbles: true }));
-    setReceivedDateFromEvent(eventName);
-    isEventDropdownOpen.value = false;
-}
+const showEventDropdown = computed(
+  () =>
+    !props.viewOnly &&
+    isEventDropdownOpen.value &&
+    form.event.trim().length > 0,
+);
 
 function getMatchingEventName(value: string) {
-    const normalized = value.trim().toLowerCase();
-    if (!normalized) {
-        return undefined;
-    }
-    return props.events.find((event) => event.trim().toLowerCase() === normalized);
+  const normalized = value.trim().toLowerCase();
+
+  if (!normalized) return undefined;
+
+  return props.events.find(
+    (event) => event.trim().toLowerCase() === normalized,
+  );
 }
 
 function setReceivedDateFromEvent(eventName: string) {
-    if (!receivedDateInputEl.value) {
-        return;
-    }
+  const lookup = props.eventDateLookup ?? {};
 
-    const lookup = props.eventDateLookup ?? {};
-    const lookupKey = Object.keys(lookup).find((name) => name.trim().toLowerCase() === eventName.trim().toLowerCase());
-    const eventDate = lookupKey ? lookup[lookupKey] : undefined;
-    if (!eventDate) {
-        return;
-    }
+  const lookupKey = Object.keys(lookup).find(
+    (name) => name.trim().toLowerCase() === eventName.trim().toLowerCase(),
+  );
 
-    receivedDateInputEl.value.value = eventDate;
-    receivedDateInputEl.value.dispatchEvent(new Event('input', { bubbles: true }));
-    receivedDateInputEl.value.dispatchEvent(new Event('change', { bubbles: true }));
+  const eventDate = lookupKey ? lookup[lookupKey] : undefined;
+
+  if (eventDate && !form.receivedDate) {
+    form.receivedDate = eventDate;
+  }
+}
+
+function handleEventInput(value: string | number) {
+  const matchedEventName = getMatchingEventName(String(value));
+
+  if (matchedEventName) {
+    setReceivedDateFromEvent(matchedEventName);
+  }
+}
+
+function selectExistingEvent(eventName: string) {
+  form.event = eventName;
+  setReceivedDateFromEvent(eventName);
+  isEventDropdownOpen.value = false;
+}
+
+function requestCreateEvent() {
+  form.event = "";
+  isEventDropdownOpen.value = false;
+  emit("request-create-event");
 }
 
 function closeEventDropdown() {
-    setTimeout(() => {
-        isEventDropdownOpen.value = false;
-    }, 100);
+  setTimeout(() => {
+    isEventDropdownOpen.value = false;
+  }, 100);
 }
 
-async function submitDonationForm(values: Record<string, any>) {
-    const eventValue = (values.event ?? '').toString().trim();
-    if (eventValue.length > 0) {
-        const matchedEventName = getMatchingEventName(eventValue);
-        if (!matchedEventName) {
-            alert('Invalid Event');
-            return;
-        }
-        // Only autofill on submit when date is empty so manual user edits are preserved.
-        if (!values.receivedDate) {
-            setReceivedDateFromEvent(matchedEventName);
-        }
-    }
-    await props.submitDonation(values);
-}
-
-const initValues: Record<string, any> | undefined = props.data ? {
-    index:props.index, 
-    id: props.data.donation.id,
-    donorName: props.data.donor? props.data.donor.name : null,
-    event: props.data.donation.event?.eventName ?? '',
-    monetaryAmount: props.data.donation.monetaryAmount,
-    nonMonetaryAmount:props.data.donation.nonMonetaryAmount,
-    method:props.data.donation.method,
-    status:props.data.donation.status,
-    notes:props.data.donation.notes,
-    reason:props.data.donation.reason,
-    receivedDate: props.data.donation.receivedDate ? new Date(props.data.donation.receivedDate).toISOString().split('T')[0] : '',
-} : undefined
-
+// Yup validation
 const schema = yup.object({
-    donorName: yup.string().required('Enter anonymous if donor unknown'),
-    event: yup.string().nullable(),
-    monetaryAmount: yup.number().positive().nullable().min(0.01,"minimum is at least 0.01").typeError('must be a number'),
-    nonMonetaryAmount: yup.string().nullable().test(
-    'amount-not-empty',
-    'Donation must include either monetary or non-monetary amount',
-    function (value) {
-        const {monetaryAmount} = this.parent
-        return (value != null && value !== '') || (monetaryAmount != null && monetaryAmount !== '')
-    }),
-    method: yup.string().required('Must enter payment method'),
-    status: yup.string().required('Must enter status'),
-    receivedDate: yup.date().required("Must be a valid date")
-})
+  donorName: yup.string().required("Enter anonymous if donor unknown"),
 
+  event: yup.string().nullable(),
+
+  monetaryAmount: yup
+    .number()
+    .transform((value, originalValue) =>
+      originalValue === "" || originalValue == null ? null : value,
+    )
+    .nullable()
+    .min(0.01, "Minimum is at least 0.01")
+    .typeError("Must be a number"),
+
+  nonMonetaryAmount: yup
+    .string()
+    .nullable()
+    .test(
+      "amount-not-empty",
+      "Donation must include either monetary or non-monetary amount",
+      function (value) {
+        const { monetaryAmount } = this.parent;
+
+        return (value != null && value.trim() !== "") || monetaryAmount != null;
+      },
+    ),
+
+  method: yup.string().required("Must enter payment method"),
+
+  status: yup.string().oneOf(["0", "1"]).required("Must enter status"),
+
+  frequency: yup
+    .string()
+    .oneOf(["ONE_TIME", "MONTHLY", "ANNUALLY"])
+    .required("Select a donation frequency"),
+
+  receivedDate: yup
+    .string()
+    .test(
+      "valid-date",
+      "Must be a valid date",
+      (value) =>
+        !value ||
+        (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))),
+    )
+    .when("status", {
+      is: "1",
+      then: (schema) =>
+        schema.required("Received donations must have a received date"),
+    }),
+
+  notes: yup.string().nullable(),
+  reason: yup.string().nullable(),
+});
+
+type DonationFormValues = yup.InferType<typeof schema>;
+
+const isSubmitting = ref(false);
+
+async function handleSubmit(event: FormSubmitEvent<DonationFormValues>) {
+  if (props.viewOnly || isSubmitting.value) return;
+
+  const eventValue = (event.data.event ?? "").trim();
+
+  if (eventValue) {
+    const matchedEventName = getMatchingEventName(eventValue);
+
+    if (!matchedEventName) {
+      toasts.add({
+        title: "[ERROR] Invalid event",
+      });
+      return;
+    }
+  }
+
+  isSubmitting.value = true;
+
+  try {
+    await props.submitDonation({
+      ...event.data,
+      id: form.id,
+      index: form.index,
+      monetaryAmount:
+        event.data.monetaryAmount == null
+          ? null
+          : String(event.data.monetaryAmount),
+    });
+  } finally {
+    isSubmitting.value = false;
+  }
+}
 </script>

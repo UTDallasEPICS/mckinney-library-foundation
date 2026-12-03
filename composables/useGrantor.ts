@@ -2,7 +2,7 @@ import type { Grantor } from "~~/server/utils/generated/prisma/browser";
 
 export const useGrantor = () => {
 
-    const { data: rawData } = useFetch('/api/grantor');
+    const { data: rawData } = useFetch('/api/grantor', { key: 'grantors-list' });
 
     const grantors = useState<any[]>('grantors-data', () => []);
 
@@ -15,7 +15,6 @@ export const useGrantor = () => {
             grantors.value = newData.data;
         }
     });
-
 
     async function postGrantor(values:Record<string,any>,user:{id:string, permissionLevel:number}) {
        const result = await $fetch('/api/grantor',{
@@ -34,7 +33,11 @@ export const useGrantor = () => {
             }
         })
         if (result.data) {
-            grantors.value.push(result.data);
+            grantors.value.push({
+                ...result.data,
+                grants: result.data.grants ?? [],
+            });
+            await refreshNuxtData('grantors-list');
         }
         return result;
     }
@@ -57,7 +60,9 @@ export const useGrantor = () => {
         })
         if (result.data) {
             const idx = grantors.value.findIndex(g => g.id === values.id);
-            if (idx !== -1) grantors.value[idx] = result.data;
+            // The response omits grants, so keep the row's existing ones.
+            if (idx !== -1) grantors.value[idx] = { ...grantors.value[idx], ...result.data };
+            await refreshNuxtData('grantors-list');
         }
         return result;
     }
@@ -71,6 +76,7 @@ export const useGrantor = () => {
         if (result.success) {
             const idx = grantors.value.findIndex(g => g.id === grantor.id);
             if (idx !== -1) grantors.value.splice(idx, 1);
+            await refreshNuxtData('grantors-list');
         }
         return result;
     }
