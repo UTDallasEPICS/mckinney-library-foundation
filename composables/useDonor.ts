@@ -40,7 +40,7 @@ export const useDonor = () => {
     if (result.data) {
       donors.value.push({
         ...result.data,
-        donations: result.data.donations ?? [],
+        Donations: result.data.Donations ?? [],
       });
       await refreshNuxtData("donors-list");
     }

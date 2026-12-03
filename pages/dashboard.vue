@@ -66,14 +66,14 @@ const toasts = useToast();
 const donorTableData = computed(() =>
     donors.value.map((thisDonor: any) => ({
         donor: thisDonor,
-        donations: thisDonor.donations,
+        donations: thisDonor.Donations,
     }))
 );
 
 const grantorTableData = computed(() =>
     grantors.value.map((thisGrantor: any) => ({
         grantor: thisGrantor,
-        grants: thisGrantor.grants,
+        grants: thisGrantor.Grants,
     }))
 );
 

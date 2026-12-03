@@ -8,12 +8,12 @@ export default defineEventHandler(async (event) => {
         await requireSession(event, 0);
         const grants = await prisma.grant.findMany({
             include: {
-                boardMember:{
+                BoardMember:{
                     select:{
                         name:true
                     }
                 },
-                grantor: {
+                Grantor: {
                     select:{
                         name:true
                     }

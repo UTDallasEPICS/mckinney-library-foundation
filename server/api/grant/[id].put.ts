@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
         const grant = await prisma.$transaction(async (tx) => {
             const previousGrant = await tx.grant.findUnique({
                 where: { id: grantId },
-                include: { grantor: true }
+                include: { Grantor: true }
             });
 
             if (!previousGrant) {
@@ -49,8 +49,8 @@ export default defineEventHandler(async (event) => {
                     receivedDate: body.receivedDate ? new Date(body.receivedDate) : null,
                 },
                 include: {
-                    boardMember: true,
-                    grantor: true,
+                    BoardMember: true,
+                    Grantor: true,
                 }
             });
             if (body.purpose !== previousGrant.purpose) await registerDropdownValue(tx, "grantPurpose", body.purpose);
@@ -65,7 +65,7 @@ export default defineEventHandler(async (event) => {
                 "GRANT",
                 updatedGrant.id,
                 {
-                    grantor: previousGrant.grantor?.name ?? null,
+                    Grantor: previousGrant.Grantor?.name ?? null,
                     purpose: previousGrant.purpose,
                     method: previousGrant.method,
                     monetaryAmount: previousGrant.monetaryAmount,
@@ -77,7 +77,7 @@ export default defineEventHandler(async (event) => {
                     receivedDate: snapshotDate(previousGrant.receivedDate),
                 },
                 {
-                    grantor: updatedGrant.grantor?.name ?? null,
+                    Grantor: updatedGrant.Grantor?.name ?? null,
                     purpose: updatedGrant.purpose,
                     method: updatedGrant.method,
                     monetaryAmount: updatedGrant.monetaryAmount,

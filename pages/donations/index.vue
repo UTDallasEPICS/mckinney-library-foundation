@@ -119,7 +119,7 @@ const donationData:Ref<{
             boardMemberId:"",
             donorId:"",
             method:"",
-            event:null,
+            Event:null,
             monetaryAmount:"",
             nonMonetaryAmount:"",
             status:0,
@@ -138,8 +138,8 @@ const donationIndex = ref(0);
 const donorTableData = computed(() =>
     donors.value.map((thisDonor: any) => ({
         donor: thisDonor,
-        donations: thisDonor.donations,
-        boardMember: thisDonor.boardMember
+        donations: thisDonor.Donations,
+        boardMember: thisDonor.BoardMember
     }))
 );
 
@@ -174,7 +174,7 @@ function cancelUpdate(){
         boardMemberId:"",
         donorId:"",
         method:"",
-        event:null,
+        Event:null,
         monetaryAmount:"",
         nonMonetaryAmount:"",
         status:0,

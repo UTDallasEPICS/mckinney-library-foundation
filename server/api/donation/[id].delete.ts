@@ -16,7 +16,7 @@ export default defineEventHandler (async (event)=>{
         const deleted = await prisma.$transaction(async (tx) => {
             const donation = await tx.donation.delete({
                 where: { id },
-                include: { donor: true, event: true },
+                include: { Donor: true, Event: true },
             });
           
             await writeAuditLog(
@@ -26,8 +26,8 @@ export default defineEventHandler (async (event)=>{
                 "DONATION",
                 donation.id,
                 {
-                    donor: donation.donor?.name ?? null,
-                    event: donation.event?.eventName ?? null,
+                    Donor: donation.Donor?.name ?? null,
+                    Event: donation.Event?.eventName ?? null,
                     method: donation.method,
                     monetaryAmount: donation.monetaryAmount,
                     nonMonetaryAmount: donation.nonMonetaryAmount,

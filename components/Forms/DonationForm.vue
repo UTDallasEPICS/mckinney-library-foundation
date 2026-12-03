@@ -244,7 +244,7 @@ const form = reactive({
   id: props.data?.donation.id ?? "",
   index: props.index,
   donorName: props.data?.donor?.name ?? "",
-  event: props.data?.donation.event?.eventName ?? "",
+  event: props.data?.donation.Event?.eventName ?? "",
   monetaryAmount:
     props.data?.donation.monetaryAmount != null
       ? String(props.data.donation.monetaryAmount)

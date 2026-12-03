@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
         const grant = await prisma.$transaction(async (tx) => {
             const deletedGrant = await tx.grant.delete({
                 where: { id: grantId },
-                include: { grantor: true }
+                include: { Grantor: true }
             });
 
             await writeAuditLog(
@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
                 "GRANT",
                 deletedGrant.id,
                 {
-                    grantor: deletedGrant.grantor?.name ?? null,
+                    Grantor: deletedGrant.Grantor?.name ?? null,
                     purpose: deletedGrant.purpose,
                     method: deletedGrant.method,
                     monetaryAmount: deletedGrant.monetaryAmount,

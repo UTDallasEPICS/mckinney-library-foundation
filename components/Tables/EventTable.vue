@@ -5,7 +5,7 @@
         :get-row-id="(row) => row.event.id"
         :default-sorts="['eventDate']"
         :selectable="permissionLevel > 1"
-        :can-select="(row) => row.event.donations.length > 0"
+        :can-select="(row) => row.event.Donations.length > 0"
         empty="No events found"
     >
         <template #toolbar="{ selectedRows, getVisibleRows }">
@@ -42,12 +42,12 @@
             <UTooltip
                 v-if="permissionLevel > 0"
                 text="Cannot delete an event with donations."
-                :disabled="row.event.donations.length === 0"
+                :disabled="row.event.Donations.length === 0"
                 :delay-duration="0"
             >
                 <span class="inline-flex">
                     <button
-                        :disabled="row.event.donations.length > 0"
+                        :disabled="row.event.Donations.length > 0"
                         class="disabled:cursor-default disabled:bg-slate-300 rounded-md text-sm font-medium outline-none h-9 py-2 bg-red-600 hover:bg-red-700 text-white px-6 form-button"
                         @click="deleteFunction(row.event.id, props.data.indexOf(row))"
                     >
@@ -72,8 +72,8 @@ import type { DataTableColumn } from '~/types/dataTable';
 import { useCsvExport } from '~/composables/useCsvExport';
 
 type PrismaEventDonations = PrismaEvent & {
-    donations: {
-        donor: {
+    Donations: {
+        Donor: {
             email: string | null
         } | null
     }[]
@@ -100,7 +100,7 @@ const columns: DataTableColumn<EventRow>[] = [
     { id: 'eventName', header: 'Event Name', value: (row) => row.event.eventName },
     { id: 'eventDate', header: 'Event Date', type: 'date', value: (row) => row.event.eventDate, sortDesc: true },
     { id: 'boardName', header: 'Last Editor', value: (row) => row.boardMember?.name },
-    { id: 'donorCount', header: 'Event Donor Count', type: 'number', value: (row) => row.event.donations?.length ?? 0, sortable: false, filterable: false, align: 'center' },
+    { id: 'donorCount', header: 'Event Donor Count', type: 'number', value: (row) => row.event.Donations?.length ?? 0, sortable: false, filterable: false, align: 'center' },
 ]
 
 function formatDate(dateValue: Date | null) {

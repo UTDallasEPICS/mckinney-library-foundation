@@ -96,10 +96,10 @@
 
         const response = await $fetch(`/api/donations/${props.donationId}`)  
 
-console.log("response",response.data.donor.name)
+console.log("response",response.data.Donor.name)
 
-        donor.value = response.data.donor.name
-        event.value = response.data?.event
+        donor.value = response.data.Donor.name
+        event.value = response.data?.Event
         method.value = response.data?.method
         monetaryAmount.value = response.data?.monetaryAmount
         nonMonetaryAmount.value = response.data?.nonMonetaryAmount

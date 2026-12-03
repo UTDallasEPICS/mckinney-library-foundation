@@ -6,7 +6,7 @@ export const useEvent = () => {
     type EventRow = {
         event: Event & {
             eventDate: Date | null;
-            donations: { donor: { email: string | null } | null }[];
+            Donations: { Donor: { email: string | null } | null }[];
         };
         boardMember: { name: string } | null;
     };
@@ -18,9 +18,9 @@ export const useEvent = () => {
             event: {
                 ...event,
                 eventDate: event.eventDate ? new Date(event.eventDate) : null,
-                donations: event.donations ?? [],
+                Donations: event.Donations ?? [],
             },
-            boardMember: event.boardMember,
+            boardMember: event.BoardMember,
         };
     }
 

@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
         const donor = await prisma.donor.findUnique({
             where: { id:id },
             include:{
-                donations:true
+                Donations:true
             }
         });      
         return {

@@ -21,8 +21,8 @@
                         class="border-b border-gray-200 hover:bg-gray-50 cursor-pointer text-sm">
                         <td class="px-8 py-3">{{ new Date(log.sentAt).toLocaleString() }}</td>
                         <td class="px-8 py-3">{{ log.subject }}</td>
-                        <td class="px-8 py-3">{{ log.sender?.name ?? 'Unknown' }}</td>
-                        <td class="px-8 py-3">{{ log.recipients.length }}</td>
+                        <td class="px-8 py-3">{{ log.Sender?.name ?? 'Unknown' }}</td>
+                        <td class="px-8 py-3">{{ log.Recipients.length }}</td>
                         <td class="px-8 py-3">{{ statusSummary(log) }}</td>
                     </tr>
                 </tbody>
@@ -33,11 +33,11 @@
             <button class="text-sm text-blue-600 hover:underline" @click="selected = null">&larr; Back to history</button>
             <div class="p-2.5 rounded-md bg-[#f5f5f5] text-sm">
                 <p><b>Subject:</b> {{ selected.subject }}</p>
-                <p><b>Sent:</b> {{ new Date(selected.sentAt).toLocaleString() }} by {{ selected.sender?.name ?? 'Unknown' }}</p>
+                <p><b>Sent:</b> {{ new Date(selected.sentAt).toLocaleString() }} by {{ selected.Sender?.name ?? 'Unknown' }}</p>
             </div>
             <div class="p-2.5 rounded-md bg-white text-sm whitespace-pre-wrap">{{ selected.body }}</div>
             <table class="w-full bg-white rounded-lg text-sm">
-                <tr v-for="r in selected.recipients" :key="r.id" class="border-b border-gray-200">
+                <tr v-for="r in selected.Recipients" :key="r.id" class="border-b border-gray-200">
                     <td class="px-4 py-2">{{ r.name }}</td>
                     <td class="px-4 py-2">{{ r.email }}</td>
                     <td class="px-4 py-2" :class="r.status === 'failed' ? 'text-red-600' : 'text-green-700'">
@@ -58,9 +58,9 @@ const props = defineProps<{
 const selected = ref<any | null>(null);
 
 function statusSummary(log: any) {
-    const sent = log.recipients.filter((r: any) => r.status === 'sent').length
-    const failed = log.recipients.filter((r: any) => r.status === 'failed').length
-    const pending = log.recipients.length - sent - failed
+    const sent = log.Recipients.filter((r: any) => r.status === 'sent').length
+    const failed = log.Recipients.filter((r: any) => r.status === 'failed').length
+    const pending = log.Recipients.length - sent - failed
     return [sent && `${sent} sent`, failed && `${failed} failed`, pending && `${pending} sending`].filter(Boolean).join(', ') || '0 sent'
 }
 </script>

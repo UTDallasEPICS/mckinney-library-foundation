@@ -19,13 +19,13 @@ export const useDonation = () => {
                 ...donation,
                 receivedDate: donation.receivedDate ? new Date(donation.receivedDate) : null,
                 lastEditDate: donation.lastEditDate ? new Date(donation.lastEditDate) : null,
-                event: donation.event ? {
-                    ...donation.event,
-                    eventDate: donation.event.eventDate ? new Date(donation.event.eventDate) : null,
+                Event: donation.Event ? {
+                    ...donation.Event,
+                    eventDate: donation.Event.eventDate ? new Date(donation.Event.eventDate) : null,
                 } : null,
             },
-            donor: donation.donor,
-            boardMember: donation.boardMember,
+            donor: donation.Donor,
+            boardMember: donation.BoardMember,
         };
     }
 

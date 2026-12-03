@@ -94,8 +94,8 @@ const donorIndex = ref(0);
 const donorTableData = computed(() =>
   donors.value.map((thisDonor: any) => ({
     donor: thisDonor as DonorWithCount,
-    donations: thisDonor.donations,
-    boardMember: thisDonor.boardMember,
+    donations: thisDonor.Donations,
+    boardMember: thisDonor.BoardMember,
   })),
 );
 

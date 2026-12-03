@@ -101,8 +101,8 @@ const grantIndex = ref(0);
 const grantorTableData = computed(() =>
   grantors.value.map((thisGrantor: any) => ({
     grantor: thisGrantor,
-    grants: thisGrantor.grants,
-    boardMember: thisGrantor.boardMember,
+    grants: thisGrantor.Grants,
+    boardMember: thisGrantor.BoardMember,
   })),
 );
 

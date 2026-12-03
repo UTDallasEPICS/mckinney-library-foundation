@@ -9,8 +9,8 @@ export default defineEventHandler(async (event) =>{
             take: 50,
             where: query.type ? { recipientType: String(query.type) } : {},
             include: {
-                recipients: true,
-                sender: { select: { name: true } },
+                Recipients: true,
+                Sender: { select: { name: true } },
             },
             orderBy: { sentAt: 'desc' }
         });

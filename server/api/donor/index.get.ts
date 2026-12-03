@@ -6,12 +6,12 @@ export default defineEventHandler(async (event) =>{
         await requireSession(event, 0);
         const data = await prisma.donor.findMany({
             include:{
-                donations:{
+                Donations:{
                     orderBy:{
                         receivedDate: 'asc'
                     }
                 },
-                boardMember:{
+                BoardMember:{
                     select: {
                         name:true
                     }
@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) =>{
 
                 _count: {
                     select: {
-                        donations: {
+                        Donations: {
                             where: {
                                 status: 1,
                                 donorId: {not: null}
@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) =>{
             const { _count, ...donorWithoutCount } = donor;
             return {
                 ...donorWithoutCount, 
-                donationCount: _count.donations
+                donationCount: _count.Donations
             }
         });
 
