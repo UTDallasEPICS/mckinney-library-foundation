@@ -59,6 +59,9 @@ The MPLF Donor & Grant Tracker intends to provide the Foundation the ability to 
 ### `/settings/accounts`
 - View and manage users
 
+### `/settings/logs`
+- View logs of user actions
+
 ## Third Party Integrations
 
 ### Better-Auth
