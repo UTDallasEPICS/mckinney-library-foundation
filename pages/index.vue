@@ -1,44 +1,14 @@
 <template>
-  <div class = "flex min-h-screen w-auto bg-blue-100">
-
-    <div class = "basis-1/2 bg-[#34495e]" id="site_info">
-      <div class="w-3/4 mx-auto">
-        <div class="mt-6 mb-6 flex flex-col items-center">
-          <img src="/logo.png" alt="MPLF Logo" class="h-24 w-auto" style="background-color: white; padding: 8px; border-radius: 4px;" />
-        </div>
-        <div class = "text-center text-white">
-          <h1 className ="text-[42px] bg-red-500 mb-4 leading-tight" style ="font-weight: 700; letter-spacing: -0.5px;" >McKinney Public Library Foundation</h1>
-          <p class ="text-[20px] leading-relaxed opacity-90" style="font-weight: 400;">Empowering Communities Through Knowledge &amp; Strategic Philanthropy</p>
-        </div>
-        <div class = "text-white">
-          <InfoBanner class = "my-5"
-            icon="/icons/book.svg"            
-            title="Track Donations &amp; Grants"
-            description="Comprehensive financial management"
-          />
-          <InfoBanner class = "my-5"
-            icon="/icons/users.svg"
-            title="Manage Donor Relationships"
-            description="Build lasting community connections"
-          />
-          <InfoBanner class = "my-5 w-full"
-            icon="/icons/chart.svg"
-            title="Generate Insights &amp; Reports"
-            description="Data-driven descision making"
-          />  
-        </div>  
-      </div>    
-    </div>
-    <div class = "flex items-center basis-1/2" id="login">
-      <div class = "bg-white rounded-3xl shadow-2xl p-10 border border-gray-100 w-4/5 mx-auto my">
+  <div class = "flex min-h-[calc(100vh-88px)] w-auto bg-slate-700">
+    <div class = "flex items-center basis-1/1" id="login">
+      <div class = "bg-white rounded-3xl shadow-2xl p-10 border border-gray-100 w-1/2 mx-auto my">
         <img src="/logo.png" alt="MPLF Logo" class ="h-14 mx-auto" />
         <div v-if="userEmail" class = "text-center">
           <h2 class = "text-[36px] text-[#2c3e50] mb-2" style="font-weight: 700;">WELCOME!</h2>
-          <p class = "text-[15px] text-[#6b7785]">Sign in to access the Donor &amp; Grant Tracker</p>
         </div>
         <LoginForm 
           v-if="userEmail === ''" 
-          key="emailLoginForm" 
+          key="emailLoginForm"
           :message="emailFormProps.message"
           :field-name="emailFormProps.fieldname"
           :placeholder-txt="emailFormProps.placeholderTxt"
@@ -65,16 +35,15 @@
 import { navigateTo } from '#app';
 import * as yup from 'yup';
 import LoginForm from '~/components/Forms/LoginForm.vue';
-import { useAuth } from '~/composables/useAuth';
-import { authClient } from '~/server/utils/authClient';
+import { useAuth, authClient } from '~/composables/useAuth';
 import InfoBanner from '~/components/Banners/InfoBanner.vue';
+import { user } from '#build/ui';
 
 
 const route = useRoute();
 route.params.id
 
-const {session, getSession} = useAuth();
-session.value = await getSession();
+const { data: session } = await useAuth();
 if(session.value?.user){
     navigateTo("/dashboard");
 }
@@ -85,16 +54,16 @@ const toasts = useToast();
 const emailSchema = yup.object({
   email: 
     yup.string()
-    .required("Email is required")
-    .email("Please enter a valid email address (example@domain.com)"),
+    .required("  Email is required")
+    .email("  Please enter a valid email address (example@domain.com)"),
 });
 const otpSchema = yup.object({
   otp_code: 
     yup.string()
-    .required('Code is required')
-    .min(6,"Please enter a valid code")
-    .max(6,"Please enter a valid code")
-    .test('type', 'Please enter a valid code', code => {
+    .required('  Code is required')
+    .min(6,"  Please enter a valid code")
+    .max(6,"  Please enter a valid code")
+    .test('type', '  Please enter a valid code', code => {
     if(!code){
       return false;
     }
@@ -135,6 +104,7 @@ async function formSubmit(values:Record<string, any>){
         email: values.email,
         type: "sign-in",
       });
+      
       if(error){
        console.log(error);
       }
@@ -158,7 +128,7 @@ async function checkEmailExists(email:string){
     } 
     else{
       toasts.add({
-        title: "Email does not exist."
+        title: "[ERROR] Email does not exist."
       });
       return false;
     }

@@ -11,14 +11,14 @@ export default defineEventHandler(async (event) => {
             where: { id:id },
             omit: donationOmit,
             include:{
-                event: {
+                Event: {
                     select: {
                         eventName: true,
                         eventDate: true,
                     }
                 },
-                donor:true,
-                boardMember:{
+                Donor:true,
+                BoardMember:{
                     select:{
                         name:true
                     }

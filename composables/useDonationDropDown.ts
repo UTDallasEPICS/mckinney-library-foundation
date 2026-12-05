@@ -1,35 +1,29 @@
 import type { Donation, Donor } from "~~/server/utils/generated/prisma/browser";
+import { useDropdownOptions } from "./useDropdownOptions";
 
 export const useDonationDropDown = (donations:{donation: Donation,boardMember: {name: string;} | null;donor: {name: string | null;} | null;}[]) => {
     const donationEvents: ComputedRef<string[]> = computed(() => {
         if (donations) {
             const uniqueEvents = new Set(
-                donations.map((row) => row.donation.event).filter((event) => event != null)
+                donations.map((row) => row.donation.Event).filter((event) => event != null)
             )
             return Array.from(uniqueEvents)
         }
         return []
     })
-    const donationMethods:ComputedRef<string[]> = computed(() => {
-        if (donations) {
-            const uniqueMethods = new Set(
-                donations.map(row => row.donation.method).filter((method) => method != null)
-            )
-            return Array.from(uniqueMethods)
-        }
-        return []
-    }) 
+    // Managed list only; no fallback to record values, or deleted options would reappear.
     return {
         donationEvents,
-        donationMethods
+        donationMethods: useDropdownOptions('donationMethod').values,
     }
 }
 
-export const useDonorDropDown = (donors:{donor:Donor, donations:Donation[],boardMember:{name:string}|null}[]) => {
+export const useDonorDropDown = (donors:MaybeRefOrGetter<{donor:Donor, donations:Donation[],boardMember:{name:string}|null}[]>) => {
     const donorOrganizations:ComputedRef<string[]> = computed(() => {
-        if (donors) {
+        const rows = toValue(donors)
+        if (rows) {
             const uniqueOrgs = new Set(
-                donors.map((row) => row.donor.organization).filter((organization) => organization != null)
+                rows.filter((row) => row.donor != null).map((row) => row.donor.organization).filter((organization) => organization != null)
             )
             return Array.from(uniqueOrgs)
         }

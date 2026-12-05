@@ -1,9 +1,15 @@
 import type { Event } from '~~/server/utils/generated/prisma/browser';
 
 export const useEvent = () => {
-    const { data: rawData } = useFetch('/api/event');
+    const { data: rawData } = useFetch('/api/event', { key: 'events-list' });
 
-    type EventRow = { event: Event & { eventDate: Date | null }; boardMember: { name: string } | null };
+    type EventRow = {
+        event: Event & {
+            eventDate: Date | null;
+            Donations: { Donor: { email: string | null } | null }[];
+        };
+        boardMember: { name: string } | null;
+    };
 
     const eventsData = useState<EventRow[]>('events-data', () => []);
 
@@ -12,8 +18,9 @@ export const useEvent = () => {
             event: {
                 ...event,
                 eventDate: event.eventDate ? new Date(event.eventDate) : null,
+                Donations: event.Donations ?? [],
             },
-            boardMember: event.boardMember,
+            boardMember: event.BoardMember,
         };
     }
 
@@ -40,6 +47,7 @@ export const useEvent = () => {
         });
         if (result.data) {
             eventsData.value.push(transformEvent(result.data));
+            await refreshNuxtData('events-list');
         }
         return result;
     };
@@ -60,6 +68,7 @@ export const useEvent = () => {
             if (idx !== -1) {
                 eventsData.value[idx] = transformEvent(result.data);
             }
+            await refreshNuxtData('events-list');
         }
         return result;
     };
@@ -76,6 +85,7 @@ export const useEvent = () => {
             if (idx !== -1) {
                 eventsData.value.splice(idx, 1);
             }
+            await refreshNuxtData('events-list');
         }
         return result;
     };

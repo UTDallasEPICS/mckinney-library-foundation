@@ -1,72 +1,59 @@
 generator client {
-  provider        = "prisma-client"
-  output   = "../server/utils/generated/prisma"
+  provider               = "prisma-client"
+  output                 = "../server/utils/generated/prisma"
+  previewFeatures        = []
   engineType             = "client"
-  runtime                = "nodejs"
-  moduleFormat           = "esm"
   generatedFileExtension = "ts"
   importFileExtension    = "ts"
-  previewFeatures = []
+  moduleFormat           = "esm"
+  runtime                = "nodejs"
 }
 
 datasource db {
   provider = "sqlite"
 }
 
-model User {
-  id            String        @id @default(cuid())
-  name          String        @default("Anonymous")
-  status        Boolean       @default(false) // 0: active, 1: frozen, 2: deleted
-  phone         String?
-  email         String        @default("mplfboard@gmail.com")
-  emailVerified Boolean       @default(false)
-  permission    Int           @default(0) // main admin, admin, editor, 0: viewer
-  image         String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @default(now()) @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  donations     Donation[]
-  donors        Donor[]
-  grants        Grant[]
-  grantors      Grantor[]
-  Events        Event[]
+enum DonationFrequency {
+  ONE_TIME
+  MONTHLY
+  ANNUALLY
+}
 
-  @@unique([email])
+model User {
+  id            String     @id @default(cuid())
+  name          String     @default("Anonymous")
+  status        Boolean    @default(false)
+  phone         String?
+  email         String     @unique @default("mplfboard@gmail.com")
+  emailVerified Boolean    @default(false)
+  permission    Int        @default(0)
+  image         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @default(now()) @updatedAt
+  Donations     Donation[]
+  Donors        Donor[]
+  Events        Event[]
+  Grants        Grant[]
+  Grantors      Grantor[]
+  Sessions      Session[]
+  EmailLogs     EmailLog[]
+  Logs          AuditLog[]
+
   @@map("user")
 }
 
 model Session {
   id        String   @id @default(cuid())
   expiresAt DateTime
-  token     String
+  token     String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   ipAddress String?
   userAgent String?
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([token])
   @@map("session")
-}
-
-model Account {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-
-  @@map("account")
 }
 
 model Verification {
@@ -80,89 +67,134 @@ model Verification {
   @@map("verification")
 }
 
-model AccountCreationRequest {
-  id    String @id @default(cuid())
-  name  String @default("Anonymous")
-  email String
-}
-
 model Donor {
   id                     String     @id @default(cuid())
   boardMemberId          String?
-  boardMember            User?      @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
-  name                   String     @unique @default("Anonymous")
+  name                   String     @default("Anonymous")
   address                String?
-  phone                  String?
-  email                  String?
-  preferredCommunication String? // phone or email
+  phone                  String?    @unique
+  email                  String?    @unique
+  preferredCommunication String?
   notes                  String?
   webLink                String?
   isAuthor               Boolean    @default(false)
   organization           String?
-  donations              Donation[]
+  Donations              Donation[]
+  BoardMember            User?      @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
   Events                 Event[]    @relation("DonorToEvent")
 }
 
 model Grantor {
   id                     String  @id @default(cuid())
   boardMemberId          String?
-  boardMember            User?   @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
   name                   String  @default("Anonymous")
   phone                  String?
   address                String?
   email                  String?
-  preferredCommunication String? // phone or email
+  preferredCommunication String?
   notes                  String?
   webLink                String?
   organization           String?
-  grants                 Grant[]
+  Grants                 Grant[]
+  BoardMember            User?   @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
 }
 
 model Donation {
   id                String    @id @default(cuid())
   boardMemberId     String?
-  boardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
   donorId           String?
-  donor             Donor?    @relation(fields: [donorId], references: [id], onDelete: Restrict)
   isAuthor          Boolean   @default(false)
   eventId           String?
-  event             Event?    @relation(fields: [eventId], references: [id], onDelete: Restrict)
   method            String?
   monetaryAmount    String?
   nonMonetaryAmount String?
   status            Int       @default(0) // 0: pending, 1: completed
+  frequency         DonationFrequency @default(ONE_TIME)
   notes             String?
   reason            String?
   receivedDate      DateTime?
   lastEditDate      DateTime?
+  Event             Event?    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  Donor             Donor?    @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  BoardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
 }
 
 model Grant {
   id                String    @id @default(cuid())
   boardMemberId     String?
-  boardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
   grantorId         String?
-  grantor           Grantor?  @relation(fields: [grantorId], references: [id], onDelete: Restrict)
   purpose           String?
   method            String?
   monetaryAmount    String?
   nonMonetaryAmount String?
-  status            Int?      @default(0) // 0: requested, 1: completed
+  status            Int?      @default(0)
   reimburse         Boolean   @default(false)
   notes             String?
   proposedDate      DateTime?
   receivedDate      DateTime?
   lastEditDate      DateTime?
+  fileName          String?
+  Grantor           Grantor?  @relation(fields: [grantorId], references: [id], onDelete: Restrict)
+  BoardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
 }
 
 model Event {
   id                String    @id @default(cuid())
   boardMemberId     String?
-  boardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
+  BoardMember       User?     @relation(fields: [boardMemberId], references: [id], onDelete: Restrict)
   eventName         String
   eventDate         DateTime?
-  //like notes
   description       String?
-  donors            Donor[]   @relation("DonorToEvent")
-  donations         Donation[]
+  //like
+  Donors            Donor[]   @relation("DonorToEvent")
+  Donations         Donation[]
+}
+
+model EmailLog {
+  id            String           @id @default(cuid())
+  sentAt        DateTime         @default(now())
+  senderId      String?
+  Sender        User?            @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  recipientType String           
+  subject       String
+  body          String
+  Recipients    EmailRecipient[]
+}
+
+model EmailRecipient {
+  id         String   @id @default(cuid())
+  emailLogId String
+  EmailLog   EmailLog @relation(fields: [emailLogId], references: [id], onDelete: Cascade)
+  donorId    String?
+  grantorId  String?
+  name       String   
+  email      String   
+  status     String   @default("pending") 
+  error      String?
+}
+
+model AuditLog {
+  id                String    @id @default(cuid())
+  userId            String?
+  action            String
+  recordType        String
+  recordId          String?
+  createdAt         DateTime  @default(now())
+  snapshot          Json?
+
+  User User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@map("auditLog")
+}
+
+
+
+model DropdownOption {
+  id        String   @id @default(cuid())
+  category  String   // "grantPurpose" | "grantMethod" | "donationMethod"
+  value     String
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([category, value])
 }

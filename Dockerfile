@@ -1,5 +1,5 @@
 # Build container
-FROM node:lts-alpine AS builder
+FROM node:24-alpine AS builder
 
 # Use Workdir because things like tailwind will scan the entire current dir and can cause issues if it scans root
 WORKDIR /app
@@ -20,7 +20,7 @@ RUN pnpm run build
 
 
 # Deployment container
-FROM node:lts-alpine AS deployment
+FROM node:24-alpine AS deployment
 WORKDIR /app
 COPY --from=builder /app/.output ./
 EXPOSE 3000

@@ -4,7 +4,23 @@ import { requireSession } from "~~/server/utils/requireSession";
 export default defineEventHandler(async (event) =>{
     try{
         await requireSession(event, 1);
-        const data = await prisma.user.findMany();
+        const users = await prisma.user.findMany({
+            include: {
+                _count: {
+                    select: {
+                        Donations: true,
+                        Donors: true,
+                        Grants: true,
+                        Grantors: true,
+                        Events: true,
+                    },
+                },
+            },
+        });
+        const data = users.map(({ _count, ...user }) => ({
+            ...user,
+            hasCreatedData: Object.values(_count).some((count) => count > 0),
+        }));
         return{
             data:data,
             success:true,
