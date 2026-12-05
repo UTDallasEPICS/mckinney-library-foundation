@@ -80,12 +80,15 @@ const columns: DataTableColumn<DonationRow>[] = [
         options: [
             { label: 'One Time', value: 'ONE_TIME' },
             { label: 'Monthly', value: 'MONTHLY' },
+            { label: "Quarterly", value: "QUARTERLY" },
             { label: 'Annually', value: 'ANNUALLY' }
         ],
         display: (row) => {
             switch (row.donation.frequency) {
                 case 'MONTHLY':
                     return 'Monthly'
+                case 'QUARTERLY':
+                    return 'Quarterly'
                 case 'ANNUALLY':
                     return 'Annually'
                 default:

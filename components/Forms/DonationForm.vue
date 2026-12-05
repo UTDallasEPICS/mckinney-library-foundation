@@ -237,6 +237,7 @@ const statusOptions = [
 const frequencyOptions = [
   { label: "One Time", value: "ONE_TIME" },
   { label: "Monthly", value: "MONTHLY" },
+  { label: "Quarterly", value: "QUARTERLY" },
   { label: "Annually", value: "ANNUALLY" },
 ];
 
