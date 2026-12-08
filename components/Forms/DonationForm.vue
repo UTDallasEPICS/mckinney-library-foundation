@@ -318,10 +318,7 @@ function getDonorExtras(donor: Donor) {
     }
   });
   if (hasMultiple) {
-    let extra = donor?.organization || donor?.phone || donor?.email || donor?.webLink || donor?.address;
-    if (donor.preferredCommunication == "1") { // prefers email
-      extra = donor?.organization || donor?.email || donor?.phone || donor?.webLink || donor?.address;
-    }
+    let extra = donor?.email || donor?.phone || donor?.organization || donor?.webLink || donor?.address;
     if (extra) {
       return donor.name + " (" + extra + ")";
     }
@@ -443,7 +440,7 @@ const schema = yup.object({
 
   frequency: yup
     .string()
-    .oneOf(["ONE_TIME", "MONTHLY", "ANNUALLY"])
+    .oneOf(["ONE_TIME", "MONTHLY", "QUARTERLY", "ANNUALLY"])
     .required("Select a donation frequency"),
 
   receivedDate: yup

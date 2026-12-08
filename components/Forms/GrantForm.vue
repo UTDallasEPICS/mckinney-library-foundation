@@ -326,10 +326,7 @@ function getGrantorExtras(grantor: Grantor) {
         }
     });
     if (hasMultiple) {
-        let extra = grantor?.organization || grantor?.phone || grantor?.email || grantor?.webLink || grantor?.address;
-        if (grantor.preferredCommunication == "1") { // prefers email
-            extra = grantor?.organization || grantor?.email || grantor?.phone || grantor?.webLink || grantor?.address;
-        }
+        let extra = grantor?.email || grantor?.phone || grantor?.organization || grantor?.webLink || grantor?.address;
         return grantor.name + " (" +  extra + ")"
     }
     return grantor.name;
