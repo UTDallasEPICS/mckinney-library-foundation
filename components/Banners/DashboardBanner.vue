@@ -1,10 +1,10 @@
 <template>
-    <div class="bg-[#406080] rounded-xl shadow-lg p-6 text-white w-120">
+    <div class="flex min-h-44 w-full max-w-160 flex-col justify-center rounded-xl bg-[#406080] p-6 text-white shadow-lg">
         <div class="flex items-center justify-between mb-2">
-            <h3>{{title}}</h3>
+            <h3 class="text-lg font-semibold">{{title}}</h3>
         </div>
-        <div class="text-3xl mb-1">{{ value }}</div>
-        <p class="text-sm text-white/70">{{ description }}</p>
+        <div class="text-3xl font-semibold mb-1">{{ value }}</div>
+        <p class="text-base text-white/70">{{ description }}</p>
     </div>
 </template>
 
