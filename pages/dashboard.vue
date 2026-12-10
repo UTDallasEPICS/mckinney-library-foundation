@@ -128,15 +128,15 @@ const filteredGrants = computed(() =>
 )
 
 function filteredDonors() {
-  let filtered: String[] = [];
-  filteredDonations.value.forEach((donation) => { if (!filtered.includes(donation.donor.id)) filtered.push(donation.donor.id) })
-  return filtered;
+  const ids = new Set<string>()
+  filteredDonations.value.forEach((row) => { if (row.donation.donorId) ids.add(row.donation.donorId) })
+  return [...ids]
 }
 
 function filteredGrantors() {
-  let filtered: String[] = [];
-  filteredGrants.value.forEach((grant) => { if (!filtered.includes(grant.grantor.id)) filtered.push(grant.grantor.id) })
-  return filtered;
+  const ids = new Set<string>()
+  filteredGrants.value.forEach((row) => { if (row.grant.grantorId) ids.add(row.grant.grantorId) })
+  return [...ids]
 }
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
