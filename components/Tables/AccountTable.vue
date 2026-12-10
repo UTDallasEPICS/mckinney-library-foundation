@@ -7,15 +7,6 @@
     container-class="max-w-7xl mx-auto"
     :ui="{ thead: 'bg-[#5a6a77]', tbody: 'bg-[#e5e9ec] [&>tr:hover]:bg-[#e5e9ec]', th: 'bg-[#5a6a77] text-white px-6 py-4 border-b-0', td: 'bg-[#e5e9ec] group-hover:bg-[#e5e9ec] border-b-0' }"
   >
-  <template #toolbar="{}">
-    <button
-      :disabled="permissionLevel < 3"
-      @click="addAccount()"
-      class="disabled:bg-slate-300 rounded-md text-sm font-medium outline-none h-9 py-2 bg-blue-600 hover:bg-blue-700 text-white px-6 form-button"
-      >
-        Add Account
-    </button>
-    </template>
     <template #permission-cell="{ row: account }">
       <select
         :disabled="account.permission >= permissionLevel && (permissionLevel < 3 || account.email == userEmail)"
@@ -92,7 +83,6 @@ type Account = {
 
 const props = defineProps<{
   accounts: Account[];
-  addAccount: () => void;
   editAccount: (index: number) => void;
   permissionLevel: number;
   userEmail: string;

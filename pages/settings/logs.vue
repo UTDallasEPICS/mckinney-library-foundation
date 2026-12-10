@@ -265,7 +265,7 @@ function getDeletedSummary(log: any) {
   const before = log.snapshot?.before || {};
 
   if (log.recordType === "DONATION") {
-    return `donation from ${before.donor || before.name || "Unknown donor"}`;
+    return `donation from ${before.donor || before.Donor || before.name || "Unknown donor"}`;
   }
 
   if (log.recordType === "GRANT") {
@@ -285,7 +285,7 @@ function getDeletedDetails(log: any) {
   return Object.entries(before)
     .filter(
       ([field, value]) =>
-        !["name", "donor", "grantor", "eventName"].includes(field) &&
+        !["name", "donor", "Donor", "grantor", "eventName"].includes(field) &&
         value != null &&
         (typeof value !== "string" || value.trim() !== ""),
     )
@@ -307,7 +307,9 @@ function getDeletedDetails(log: any) {
 function getCreatedDetails(log: any) {
   const after = log.snapshot?.after || {};
 
-  if (log.recordType === "DONATION" && after.donor) {
+  const donorName = after.donor || after.Donor;
+
+  if (log.recordType === "DONATION" && donorName) {
     const monetaryAmount = after.monetaryAmount != null && String(after.monetaryAmount).trim() !== ""
       ? String(after.monetaryAmount).trim()
       : null;
@@ -323,8 +325,8 @@ function getCreatedDetails(log: any) {
       .join(", ");
 
     return amounts
-      ? `donation from ${after.donor} (amount: ${amounts})`
-      : `donation from ${after.donor}`;
+      ? `donation from ${donorName} (amount: ${amounts})`
+      : `donation from ${donorName}`;
   }
 
   if (log.recordType === "GRANT" && (after.grantor || after.purpose)) {
@@ -348,7 +350,7 @@ function getUpdatedSummary(log: any) {
   const after = log.snapshot?.after || {};
 
   if (log.recordType === "DONATION") {
-    return `donation from ${after.donor || before.donor || "Unknown donor"}`;
+    return `donation from ${after.donor || after.Donor || before.donor || before.Donor || "Unknown donor"}`;
   }
 
   if (log.recordType === "GRANT") {
