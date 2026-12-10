@@ -1,7 +1,7 @@
 <template>
   <div class = "flex min-h-[calc(100vh-88px)] w-auto bg-slate-700">
     <div class = "flex items-center basis-1/1" id="login">
-      <div class = "bg-white rounded-3xl shadow-2xl p-10 border border-gray-100 w-1/2 mx-auto my">
+      <div class = "flex min-h-[20rem] flex-col justify-center bg-white rounded-3xl shadow-2xl px-10 py-12 border border-gray-100 w-[60vw] max-w-[48rem] mx-auto my">
         <img src="/logo.png" alt="MPLF Logo" class ="h-14 mx-auto" />
         <div v-if="userEmail" class = "text-center">
           <h2 class = "text-[36px] text-[#2c3e50] mb-2" style="font-weight: 700;">WELCOME!</h2>

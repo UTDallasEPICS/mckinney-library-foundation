@@ -7,6 +7,53 @@
 .dark {
     --ui-primary: #406080;
 }
+.dark button.bg-primary.text-inverted {
+    color: white;
+}
+.dark button.bg-default.ring-accented:hover {
+    background-color: #334155;
+}
+.dark [role="button"].bg-default {
+    background-color: white;
+    color: #111827;
+    border-color: #d1d5db;
+}
+.dark [role="button"].bg-default:hover {
+    background-color: #f3f4f6;
+}
+.dark [role="button"].bg-default .text-muted,
+.dark [role="button"].bg-default .text-default {
+    color: #4b5563;
+}
+.dark [role="button"].bg-default .bg-elevated {
+    background-color: #f3f4f6;
+}
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea,
+.dark select,
+.dark [role="combobox"] {
+    background-color: white;
+    color: #111827;
+    --ui-border-accented: #d1d5db;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+    color: #6b7280;
+}
+.dark form label {
+    color: #5a6a77;
+}
+button:not(:disabled):not([aria-disabled="true"]) {
+    cursor: pointer;
+}
+button:disabled,
+button[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+form button.justify-center:not(.h-12) {
+    min-height: 2.25rem;
+    padding: 0.5rem 1.5rem;
+}
 
 @layer base {
     /*the app is light-only. Without this, browsers in dark mode render native controls */ 
@@ -24,6 +71,14 @@
 }
 
 @layer components {
+    form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    form select,
+    form [role="combobox"] {
+        min-height: 2.75rem;
+    }
+    form textarea {
+        min-height: 11rem;
+    }
     .form-field-label{
         @apply text-sm leading-none font-medium text-[#5a6a77] mt-3 mb-1;
     }
@@ -41,7 +96,6 @@
     }
     .header {
         font-size: 20px;
-        transform: translateY(-10px);
     }
     .sidebar {
         height: 100%; /*Full height*/
@@ -57,12 +111,12 @@
     }
     .sidebar button {
         width: 280px;
-        padding-top: 10px;
-        padding-bottom: 10px;
+        padding-top: 14px;
+        padding-bottom: 14px;
         padding-left: 18px;
         padding-right: 40px;
         text-decoration: none;
-        font-size: 25px;
+        font-size: 30px;
         background-color: #D9D9D9;
         color: #818181;
         display: block;
@@ -77,14 +131,6 @@
     }
     .sidebar button:hover .sidebar-svg {
         filter: brightness(0) saturate(100%) invert(96%) sepia(96%) saturate(0%) hue-rotate(92deg) brightness(105%) contrast(103%);
-    }
-    .filters {
-        place-items: center;
-        padding-right: 60px;
-    }
-    .widgets {
-        place-items: center;
-        padding-left: 180px;
     }
     /* Always-visible scrollbars for scrollable tables. macOS hides scrollbars until you scroll,
        which leaves no hint that a table can be scrolled; styling them keeps them on screen. */

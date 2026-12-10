@@ -1,6 +1,6 @@
 <template>
 <div class="pt-6 pb-2 px-8">
-  <div class="flex items-center gap-3 max-w-7xl mx-auto">
+  <div class="flex flex-wrap items-center gap-3 max-w-7xl mx-auto">
   <button
     class="bg-[#2c3e50] text-white px-4 py-2 rounded-md font-medium shadow-sm cursor-default form-button"
     disabled
@@ -28,13 +28,20 @@
   >
     Manage Dropdowns
   </button>
+  <button
+    v-if="users && users.length > 0"
+    :disabled="permissionLevel < 3"
+    @click="addAccount"
+    class="disabled:bg-slate-300 rounded-md text-sm font-medium outline-none h-9 py-2 bg-blue-600 hover:bg-blue-700 text-white px-6 form-button"
+  >
+    Add Account
+  </button>
   </div>
 </div>
 
  <AccountTable v-if="users && users.length > 0"
   key= "ExistingAccounts"
   :accounts="users"
-  :add-account="addAccount"
   :edit-account="PrepEditAccount"
   :user-email="userEmail"
   :permission-level="permissionLevel"

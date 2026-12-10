@@ -17,10 +17,10 @@
             <arrow-left-icon/>
           </NuxtLink>
         </div>
-        <a href="https://www.mckinneyplf.org/" target = "__blank"class="w-34 h-11 text-12px inline-flex border-[2px] items-center gap-2 rounded-lg px-4 py-2 hover:bg-[#305070]">
+        <a href="https://www.mckinneyplf.org/" target = "__blank"class="w-34 h-11 text-12px whitespace-nowrap inline-flex border-[2px] items-center rounded-lg px-4 py-2 hover:bg-[#305070]">
           MPLF Website
         </a>
-        <button @click = "signOut()" class="w-22 h-11 rounded-lg border-[2px] px-2 py-2 text-12px hover:bg-[#305070] cursor-pointer">Log Out</button>
+        <button @click = "signOut()" class="w-22 h-11 rounded-lg border-[2px] px-2 py-2 text-12px whitespace-nowrap hover:bg-[#305070] cursor-pointer">Log Out</button>
       </div>
       </template>
     </div>
