@@ -1,7 +1,7 @@
 <template>
     <a :href="link">
         <button class="flex items-center gap-2">
-            <img :src="icon" class="w-6 h-6 sidebar-svg" alt="" aria-hidden="true" />
+            <img :src="icon" class="w-8 h-8 sidebar-svg" alt="" aria-hidden="true" />
             <span>{{ name }}</span>
         </button>
     </a>

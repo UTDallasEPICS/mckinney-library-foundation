@@ -11,26 +11,37 @@
         />
     </div>
 
-    <!-- date range filters for the overviews -->
-    <div class="filters grid md:grid-cols-5 gap-4 mb-4">
-      <div></div><div></div>
-      <DateRangeFilter v-model="donationDateRange" label="Donations date range" placeholder="All time" />
-      <DateRangeFilter v-model="grantDateRange" label="Grants date range" placeholder="All time" />
-    </div>
+    <main class="ml-[280px] min-w-0">
+      <!-- date range filters for the overviews -->
+      <div class="mb-6 flex flex-wrap justify-center gap-4">
+        <DateRangeFilter
+          v-model="donationDateRange"
+          class="w-76 max-w-full"
+          label="Donations date range"
+          placeholder="All time"
+        />
+        <DateRangeFilter
+          v-model="grantDateRange"
+          class="w-76 max-w-full"
+          label="Grants date range"
+          placeholder="All time"
+        />
+      </div>
 
-    <!-- the overview widgets -->
-    <div class="widgets grid md:grid-cols-1 gap-6 mb-8">
-      <DashboardStat
-        title="Total Donations"
-        :value="totalDonations"
-        :description="donationsDescription"
-      />
-      <DashboardStat
-        title="Total Grants"
-        :value="totalGrants"
-        :description="grantsDescription"
-      />
-    </div>
+      <!-- the overview widgets -->
+      <div class="grid grid-cols-1 justify-items-center gap-6 mb-8">
+        <DashboardStat
+          title="Total Donations"
+          :value="totalDonations"
+          :description="donationsDescription"
+        />
+        <DashboardStat
+          title="Total Grants"
+          :value="totalGrants"
+          :description="grantsDescription"
+        />
+      </div>
+    </main>
   </div>
 </template>
 
