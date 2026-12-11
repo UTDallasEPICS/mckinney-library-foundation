@@ -206,6 +206,19 @@ function formatFieldName(field: string) {
     .replace(/^./, (character) => character.toUpperCase());
 }
 
+function getDropdownOptionSummary(snapshot: any) {
+  const category =
+    typeof snapshot.category === "string" && snapshot.category
+      ? formatFieldName(snapshot.category)
+      : "Dropdown";
+  const value =
+    typeof snapshot.value === "string" && snapshot.value.trim()
+      ? `"${snapshot.value.trim()}"`
+      : "Unknown option";
+
+  return `${category} option ${value}`;
+}
+
 function formatAuditDateValue(value: string | Date | null | undefined) {
   if (!value) return "Unknown time";
 
@@ -269,11 +282,15 @@ function getDeletedSummary(log: any) {
   }
 
   if (log.recordType === "GRANT") {
-    return `grant from ${before.grantor || before.name || "Unknown grantor"}`;
+    return `grant from ${before.grantor || before.Grantor || before.name || "Unknown grantor"}`;
   }
 
   if (log.recordType === "EVENT") {
     return before.eventName || "Unknown event";
+  }
+
+  if (log.recordType === "DROPDOWN_OPTION") {
+    return getDropdownOptionSummary(before);
   }
 
   return before.name || "";
@@ -285,7 +302,8 @@ function getDeletedDetails(log: any) {
   return Object.entries(before)
     .filter(
       ([field, value]) =>
-        !["name", "donor", "Donor", "grantor", "eventName"].includes(field) &&
+        !["name", "donor", "Donor", "grantor", "Grantor", "eventName"].includes(field) &&
+        !(log.recordType === "DROPDOWN_OPTION" && ["category", "value"].includes(field)) &&
         value != null &&
         (typeof value !== "string" || value.trim() !== ""),
     )
@@ -306,6 +324,10 @@ function getDeletedDetails(log: any) {
 
 function getCreatedDetails(log: any) {
   const after = log.snapshot?.after || {};
+
+  if (log.recordType === "DROPDOWN_OPTION") {
+    return getDropdownOptionSummary(after);
+  }
 
   const donorName = after.donor || after.Donor;
 
@@ -329,8 +351,10 @@ function getCreatedDetails(log: any) {
       : `donation from ${donorName}`;
   }
 
-  if (log.recordType === "GRANT" && (after.grantor || after.purpose)) {
-    const grantor = after.grantor || "Anonymous";
+  const grantorName = after.grantor || after.Grantor;
+
+  if (log.recordType === "GRANT" && (grantorName || after.purpose)) {
+    const grantor = grantorName || "Anonymous";
     const purpose = typeof after.purpose === "string" ? after.purpose.trim() : "";
 
     return purpose
@@ -354,7 +378,7 @@ function getUpdatedSummary(log: any) {
   }
 
   if (log.recordType === "GRANT") {
-    return `grant from ${after.grantor || before.grantor || "Unknown grantor"}`;
+    return `grant from ${after.grantor || after.Grantor || before.grantor || before.Grantor || "Unknown grantor"}`;
   }
 
   if (log.recordType === "DONOR") {
@@ -371,6 +395,10 @@ function getUpdatedSummary(log: any) {
 
   if (log.recordType === "ACCOUNT") {
     return after.name || before.name || "Unknown account";
+  }
+
+  if (log.recordType === "DROPDOWN_OPTION") {
+    return getDropdownOptionSummary(after.value ? after : before);
   }
 
   return `${String(log.recordType || "record").toLowerCase()}${log.recordId ? ` #${log.recordId}` : ""}`;
