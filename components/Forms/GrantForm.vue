@@ -2,6 +2,7 @@
   <div
     class="w-[90vw] sm:w-[80vw] lg:w-[700px] max-h-[90vh] overflow-y-auto rounded-lg bg-[#e5e9ec] p-4 sm:p-6"
   >
+    <h1 class="form-title mb-6">Grant Information</h1>
     <UForm
       :schema="schema"
       :state="form"
