@@ -48,7 +48,7 @@
       <UButton
         type="submit"
         :loading="isSubmitting"
-        class="w-full justify-center bg-gradient-to-r from-[#4a5f7a] to-[#3d4d5c]"
+        class="w-full justify-center"
       >
         {{ buttonText }}
       </UButton>

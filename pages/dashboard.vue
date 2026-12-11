@@ -11,7 +11,7 @@
         />
     </div>
 
-    <main class="ml-[280px] min-w-0">
+    <main class="md:ml-[280px] min-w-0">
       <!-- date range filters for the overviews -->
       <div class="mb-6 flex flex-wrap justify-center gap-4">
         <DateRangeFilter
