@@ -13,6 +13,9 @@
 .dark button.bg-default.ring-accented:hover {
     background-color: #334155;
 }
+.dark button[role="combobox"].bg-default:hover {
+    background-color: #f3f4f6;
+}
 .dark [role="button"].bg-default {
     background-color: white;
     color: #111827;
