@@ -228,7 +228,6 @@ const props = defineProps<{
 const selectedFile = defineModel<File | null>({
   default: null,
 });
-const currentGrantorInput = ref("");
 const isGrantorDropdownOpen = ref(false);
 const initValues = props.data
   ? {
