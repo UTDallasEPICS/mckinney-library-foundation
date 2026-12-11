@@ -123,7 +123,7 @@
           />
         </UFormField>
 
-        <UFormField label="Received Date" name="receivedDate" required>
+        <UFormField label="Received Date" name="receivedDate">
           <UInput
             v-model="form.receivedDate"
             type="date"
@@ -377,9 +377,31 @@ const schema = yup.object({
 
   status: yup.string().required("Must enter status"),
 
-  receivedDate: yup.string().required("Received date must be entered"),
+  receivedDate: yup
+    .string()
+    .nullable()
+    .test(
+      "date-not-empty",
+      "Grant must include either a proposed or received date",
+      function (value) {
+        const { proposedDate } = this.parent;
 
-  proposedDate: yup.string().nullable(),
+        return !!value || !!proposedDate;
+      },
+    ),
+
+  proposedDate: yup
+    .string()
+    .nullable()
+    .test(
+      "date-not-empty",
+      "Grant must include either a proposed or received date",
+      function (value) {
+        const { receivedDate } = this.parent;
+
+        return !!value || !!receivedDate;
+      },
+    ),
 
   reimburse: yup.boolean(),
 
