@@ -47,31 +47,27 @@
   :permission-level="permissionLevel"
 />
 <div v-if="showAdd" class="fixed top-0 left-0 w-full h-full flex justify-center items-center z-20 bg-black/50">
-  <div class="bg-[#e5e9ec] p-0 gap-0 border-0 rounded-md">
-    <div class="w-[800px] max-h-[130vh] overflow-y-auto mx-4">
-      <h1 class="form-title mt-4">Add Account</h1>
-      <AccountForm
+  <div class="w-[90vw] sm:w-[80vw] lg:w-[700px] max-h-[90vh] overflow-y-auto rounded-lg bg-[#e5e9ec] p-4 sm:p-6">
+    <h1 class="form-title mb-6">Add Account</h1>
+    <AccountForm
       :function="createAccount"
       button-text="Create Account"
       :type="false"
       :account="user"
       :cancel-function="cancelFunction"
     />
-    </div>
   </div>
 </div>
 <div v-if="showEdit" class="fixed top-0 left-0 w-full h-full flex justify-center items-center z-20 bg-black/50">
-  <div class="bg-[#e5e9ec] p-0 gap-0 border-0 rounded-md">
-    <div class="w-[800px] max-h-[130vh] overflow-y-auto mx-4">
-      <h1 class="form-title mt-4">Edit Account</h1>
-      <AccountForm
+  <div class="w-[90vw] sm:w-[80vw] lg:w-[700px] max-h-[90vh] overflow-y-auto rounded-lg bg-[#e5e9ec] p-4 sm:p-6">
+    <h1 class="form-title mb-6">Edit Account</h1>
+    <AccountForm
       :function="editAccount"
       button-text="Save"
       :type="true"
       :account="user"
       :cancel-function="cancelFunction"
     />
-    </div>
   </div>
 </div>
 </template>
@@ -185,7 +181,7 @@ async function emailNewAccount(email: string, name: string) {
       body: {
         subject: "Access to the MPLF Donor & Grant Tracker",
         text: "Dear " + name + ",\n"
-        + "Your email account has been added to the list of users! Visit http://localhost:3000/ to log in. "
+        + "Your email account has been added to the list of users! Visit https://mplf.npts.tech to log in. "
         + "\n\nEach time you enter your email to log in, you will recieve a one-time six digit code here in your email that you will need to enter in place of a password.",
         emails: emails,
       },
