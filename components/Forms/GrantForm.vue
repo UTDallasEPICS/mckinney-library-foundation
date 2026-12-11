@@ -13,8 +13,9 @@
         <UFormField label="Grantor" name="grantorName" required>
           <UInput
             v-model="form.grantorName"
-            list="grantor-list"
             :disabled="viewOnly"
+            placeholder="Type a grantor's name"
+            autocomplete="off"
             class="w-full"
             @focus="isGrantorDropdownOpen = true"
             @blur="closeGrantorDropdown"
@@ -227,7 +228,6 @@ const props = defineProps<{
 const selectedFile = defineModel<File | null>({
   default: null,
 });
-const grantorInputEl = ref<HTMLInputElement | null>(null);
 const currentGrantorInput = ref("");
 const isGrantorDropdownOpen = ref(false);
 const initValues = props.data
@@ -274,7 +274,7 @@ const emit = defineEmits<{
 
 // grantor dropdown
 const filteredGrantorOptions = computed(() => {
-const normalized = currentGrantorInput.value.trim().toLowerCase();
+const normalized = form.grantorName.trim().toLowerCase();
 if (!normalized) {
   return props.grantors;
 }
@@ -284,7 +284,7 @@ return props.grantors.filter((grantor) =>
 });
 
 const showCreateGrantorOption = computed(() => {
-  const normalized = currentGrantorInput.value.trim().toLowerCase();
+  const normalized = form.grantorName.trim().toLowerCase();
   if (props.viewOnly || normalized.length === 0) {
     return false;
   }
@@ -298,34 +298,23 @@ const showGrantorDropdown = computed(() => {
   return (
     !props.viewOnly &&
     isGrantorDropdownOpen.value &&
-    currentGrantorInput.value.trim().length > 0
+    form.grantorName.trim().length > 0
   );
 });
 
 function handleGrantorInput(value: string) {
-  currentGrantorInput.value = value;
+  form.grantorName = value;
   isGrantorDropdownOpen.value = true;
 }
 
 function requestCreateGrantor() {
-  if (grantorInputEl.value) {
-    grantorInputEl.value.value = "";
-    grantorInputEl.value.dispatchEvent(new Event("input", { bubbles: true }));
-    grantorInputEl.value.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  currentGrantorInput.value = "";
+  form.grantorName = "";
   isGrantorDropdownOpen.value = false;
   emit("request-create-grantor");
 }
 
-function selectExistingGrantor(donorName: string) {
-  if (!grantorInputEl.value) {
-    return;
-  }
-  grantorInputEl.value.value = donorName;
-  currentGrantorInput.value = donorName;
-  grantorInputEl.value.dispatchEvent(new Event("input", { bubbles: true }));
-  grantorInputEl.value.dispatchEvent(new Event("change", { bubbles: true }));
+function selectExistingGrantor(name: string) {
+  form.grantorName = name
   isGrantorDropdownOpen.value = false;
 }
 
