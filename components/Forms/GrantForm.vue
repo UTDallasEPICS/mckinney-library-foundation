@@ -13,19 +13,37 @@
         <UFormField label="Grantor" name="grantorName" required>
           <UInput
             v-model="form.grantorName"
-            list="grantor-list"
             :disabled="viewOnly"
+            placeholder="Type a grantor's name"
+            autocomplete="off"
             class="w-full"
+            @focus="isGrantorDropdownOpen = true"
+            @blur="closeGrantorDropdown"
           />
 
-          <datalist id="grantor-list">
-            <option
-              v-for="item in grantors"
-              :key="item.grantor.id"
-              :value="item.grantor.name"
-              :label="getGrantorExtras(item.grantor)"
-            />
-          </datalist>
+          <div
+              v-if="showGrantorDropdown"
+              class="absolute left-0 right-0 mt-1 z-30 max-h-40 overflow-y-auto rounded border border-gray-300 bg-white shadow-sm"
+            >
+              <button
+                v-for="grantor in filteredGrantorOptions"
+                :key="grantor.grantor.id"
+                type="button"
+                class="block w-full px-3 py-2 text-left text-[#2d3e4d] hover:bg-gray-100"
+                @mousedown.prevent="selectExistingGrantor(grantor.grantor.name)"
+              >
+                {{ getGrantorExtras(grantor.grantor) }}
+              </button>
+
+              <button
+                v-if="showCreateGrantorOption"
+                type="button"
+                class="block w-full border-t border-gray-200 px-3 py-2 text-left text-[#2d3e4d] hover:bg-gray-100"
+                @mousedown.prevent="requestCreateGrantor"
+              >
+                Create Grantor
+              </button>
+            </div>
         </UFormField>
 
         <UFormField label="Purpose" name="purpose" required>
@@ -210,9 +228,7 @@ const props = defineProps<{
 const selectedFile = defineModel<File | null>({
   default: null,
 });
-// const grantorInputEl = ref<HTMLInputElement | null>(null);
-// const currentGrantorInput = ref("");
-// const isGrantorDropdownOpen = ref(false);
+const isGrantorDropdownOpen = ref(false);
 const initValues = props.data
   ? {
       index: props.index,
@@ -255,68 +271,57 @@ const emit = defineEmits<{
   (e: "request-create-grantor"): void;
 }>();
 
-// donor dropdown
-// const filteredGrantorOptions = computed(() => {
-//   const normalized = currentGrantorInput.value.trim().toLowerCase();
-//   if (!normalized) {
-//     return props.grantors;
-//   }
-//   return props.grantors.filter((grantor) =>
-//     grantor.grantor.name.toLowerCase().includes(normalized),
-//   );
-// });
+// grantor dropdown
+const filteredGrantorOptions = computed(() => {
+const normalized = form.grantorName.trim().toLowerCase();
+if (!normalized) {
+  return props.grantors;
+}
+return props.grantors.filter((grantor) =>
+  grantor.grantor.name.toLowerCase().includes(normalized),
+);
+});
 
-// const showCreateGrantorOption = computed(() => {
-//   const normalized = currentGrantorInput.value.trim().toLowerCase();
-//   if (props.viewOnly || normalized.length === 0) {
-//     return false;
-//   }
-//   const grantorExists = props.grantors.some(
-//     (grantor) => grantor.grantor.name.trim().toLowerCase() === normalized,
-//   );
-//   return !grantorExists;
-// });
+const showCreateGrantorOption = computed(() => {
+  const normalized = form.grantorName.trim().toLowerCase();
+  if (props.viewOnly || normalized.length === 0) {
+    return false;
+  }
+  const grantorExists = props.grantors.some(
+   (grantor) => grantor.grantor.name.trim().toLowerCase() === normalized,
+  );
+  return !grantorExists;
+});
 
-// const showGrantorDropdown = computed(() => {
-//   return (
-//     !props.viewOnly &&
-//     isGrantorDropdownOpen.value &&
-//     currentGrantorInput.value.trim().length > 0
-//   );
-// });
+const showGrantorDropdown = computed(() => {
+  return (
+    !props.viewOnly &&
+    isGrantorDropdownOpen.value &&
+    form.grantorName.trim().length > 0
+  );
+});
 
-// function handleGrantorInput(value: string) {
-//   currentGrantorInput.value = value;
-//   isGrantorDropdownOpen.value = true;
-// }
+function handleGrantorInput(value: string) {
+  form.grantorName = value;
+  isGrantorDropdownOpen.value = true;
+}
 
-// function requestCreateGrantor() {
-//   if (grantorInputEl.value) {
-//     grantorInputEl.value.value = "";
-//     grantorInputEl.value.dispatchEvent(new Event("input", { bubbles: true }));
-//     grantorInputEl.value.dispatchEvent(new Event("change", { bubbles: true }));
-//   }
-//   currentGrantorInput.value = "";
-//   isGrantorDropdownOpen.value = false;
-//   emit("request-create-grantor");
-// }
+function requestCreateGrantor() {
+  form.grantorName = "";
+  isGrantorDropdownOpen.value = false;
+  emit("request-create-grantor");
+}
 
-// function selectExistingGrantor(donorName: string) {
-//   if (!grantorInputEl.value) {
-//     return;
-//   }
-//   grantorInputEl.value.value = donorName;
-//   currentGrantorInput.value = donorName;
-//   grantorInputEl.value.dispatchEvent(new Event("input", { bubbles: true }));
-//   grantorInputEl.value.dispatchEvent(new Event("change", { bubbles: true }));
-//   isGrantorDropdownOpen.value = false;
-// }
+function selectExistingGrantor(name: string) {
+  form.grantorName = name
+  isGrantorDropdownOpen.value = false;
+}
 
-// function closeGrantorDropdown() {
-//   setTimeout(() => {
-//     isGrantorDropdownOpen.value = false;
-//   }, 100);
-// }
+function closeGrantorDropdown() {
+  setTimeout(() => {
+    isGrantorDropdownOpen.value = false;
+  }, 100);
+}
 
 function getGrantorExtras(grantor: Grantor) {
     let hasMultiple = false;
@@ -327,7 +332,10 @@ function getGrantorExtras(grantor: Grantor) {
         }
     });
     if (hasMultiple) {
-        let extra = grantor?.email || grantor?.phone || grantor?.organization || grantor?.webLink || grantor?.address;
+        let extra = grantor?.organization || grantor?.phone || grantor?.email || grantor?.webLink || grantor?.address;
+        if (grantor.preferredCommunication == "1") { // prefers email
+            extra = grantor?.organization || grantor?.email || grantor?.phone || grantor?.webLink || grantor?.address;
+        }
         return grantor.name + " (" +  extra + ")"
     }
     return grantor.name;
