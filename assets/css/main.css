@@ -101,11 +101,11 @@ form button.justify-center:not(.h-12) {
         font-size: 20px;
     }
     .sidebar {
-        height: 100%; /*Full height*/
         width: 280px;
         position: fixed;
         z-index: 1;
-        top: 1;
+        top: 80px; /* header height: 56px logo + 24px padding */
+        bottom: 0;
         left: 0;
         background-color: #D9D9D9;
         overflow-x: hidden;
@@ -134,6 +134,17 @@ form button.justify-center:not(.h-12) {
     }
     .sidebar button:hover .sidebar-svg {
         filter: brightness(0) saturate(100%) invert(96%) sepia(96%) saturate(0%) hue-rotate(92deg) brightness(105%) contrast(103%);
+    }
+    /* On phones a fixed 280px sidebar covers the page, so stack it above the content instead. */
+    @media (max-width: 767px) {
+        .sidebar {
+            position: static;
+            width: auto;
+            margin: 0 -1.5rem 1rem;
+        }
+        .sidebar button {
+            width: 100%;
+        }
     }
     /* Always-visible scrollbars for scrollable tables. macOS hides scrollbars until you scroll,
        which leaves no hint that a table can be scrolled; styling them keeps them on screen. */
